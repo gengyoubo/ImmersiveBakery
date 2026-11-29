@@ -12,7 +12,7 @@
     "BlenderMenuMixin",
     "BreadRackBlockEntityMixin",
     "BreadBasketBlockEntityMixin",
-    "CupboardBlockEntityMixin",
+    "CupboardBlockEntityMixin", "CustomPizzaBlockEntityMixin",
     "MokaPotBlockEntityMixin",
     "BakeriesEventsMixin",
     "CustomCakeBlockMixin",

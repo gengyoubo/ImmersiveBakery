@@ -97,5 +97,12 @@
   "immersive_bakery.custom_cake.filling": "Add a filling",
   "immersive_bakery.custom_cake.cream": "Add a cream layer",
   "immersive_bakery.custom_cake.topping": "Cake complete; add a topping if desired",
-  "immersive_bakery.custom_cake.complete": "Cake complete"
+  "immersive_bakery.custom_cake.complete": "Cake complete",
+  "immersive_bakery.pizza.tomato": "Put a tomato on",
+  "immersive_bakery.pizza.spread": "Hold the tomato and spread it over the bread as sauce",
+  "immersive_bakery.pizza.toppings": "Put toppings on (up to %2$s), or the cheese",
+  "immersive_bakery.pizza.more": "Toppings %s/%s · more, or the cheese · click to take one back",
+  "immersive_bakery.pizza.cheese": "No room for more toppings: put the cheese on",
+  "immersive_bakery.pizza.grate": "Hold the cheese and rub it to and fro over the bread",
+  "immersive_bakery.pizza.peel": "Take the raw pizza up with the peel"
 }

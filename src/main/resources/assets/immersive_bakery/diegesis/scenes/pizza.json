@@ -1,0 +1,13 @@
+{
+  "camera": {"position": [8, 30, -13], "target": [8, 1, 7.5], "fov": 40},
+  "work_plane": 4,
+  "idle_visible": false,
+  "interface": {"inventory_panel": false},
+  "inventory_drawer": {"side": "bottom", "style": "minimal", "always_open": true, "compact": true, "background": "#00000000", "slot_color": "#8C1E140C", "carry_size": 5},
+  "nodes": [
+    {"id": "pizza", "pos": [8, 0, 8], "collider": {"from": [-7, 0, -7], "to": [7, 2.4, 7]}, "takes_items": true},
+    {"id": "work", "pos": [8, 1, 8], "pickable": false},
+    {"id": "hand", "pos": [8, 2, 8], "collider": {"from": [-7, -2, -7], "to": [7, 1, 7]}, "grabbable": {"hold": "drag", "grip": [0, 0, 0], "sway": 0, "plane": {"point": [8, 2, 8], "normal": [0, 1, 0], "bounds": {"from": [2, 2, 2], "to": [14, 2, 14]}}}},
+    {"id": "cheese", "pos": [8, 5, 8], "hidden": true, "collider": {"from": [-2.2, -2.2, -2.2], "to": [2.2, 2.2, 2.2]}, "grabbable": {"hold": "drag", "grip": [0, 0, 0], "sway": 1.2, "plane": {"point": [8, 5, 8], "normal": [0, 1, 0], "bounds": {"from": [1, 5, 1], "to": [15, 5, 15]}}}}
+  ]
+}

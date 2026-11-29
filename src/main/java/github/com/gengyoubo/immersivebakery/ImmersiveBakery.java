@@ -12,6 +12,7 @@ import github.com.gengyoubo.immersivebakery.fermentation.FermentationStation;
 import github.com.gengyoubo.immersivebakery.kiln.KilnStation;
 import github.com.gengyoubo.immersivebakery.moka.MokaPotStation;
 import github.com.gengyoubo.immersivebakery.oven.OvenStation;
+import github.com.gengyoubo.immersivebakery.pizza.PizzaStation;
 import github.com.gengyoubo.immersivebakery.rack.BreadRackStation;
 import github.com.gengyoubo.immersivebakery.sieve.FlourSieve;
 import github.com.gengyoubo.immersivebakery.storage.CupboardStation;
@@ -41,5 +42,6 @@ public final class ImmersiveBakery {
         BreadBasketStation.register();
         CupboardStation.register();
         FlourSieve.register();
+        PizzaStation.register();
     }
 }

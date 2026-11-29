@@ -27,6 +27,7 @@ public final class KilnBaking {
     /** Draws the baked good over the raw one Bakeries drew, the clearer the further it is. */
     public static void draw(StoneKilnBlockEntity kiln, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
         Level level = kiln.getLevel();
+        drawToppings(kiln, partialTick, pose, buffers, overlay);
         float baked = baked(kiln);
         ItemStack result = level == null || baked <= 0 ? ItemStack.EMPTY : result(level, kiln.getItem(0));
         if (result.isEmpty()) {
@@ -49,6 +50,23 @@ public final class KilnBaking {
         } else {
             minecraft.getItemRenderer().renderStatic(result, ItemDisplayContext.FIXED, LightTexture.FULL_BRIGHT, overlay, pose, faded, level, 0);
         }
+        pose.popPose();
+    }
+
+    /** On a pizza made by the player, raw or baked, where Bakeries draws it. */
+    private static void drawToppings(StoneKilnBlockEntity kiln, float partialTick, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        ItemStack pizza = kiln.getItem(0);
+        if (!(pizza.getItem() instanceof BlockItem item) || PizzaToppings.of(pizza).isEmpty()) {
+            return;
+        }
+        float size = 0.5F + kiln.getSize();
+        pose.pushPose();
+        pose.translate(0.5, 0.63125 + kiln.getSize() / 4, 0.5);
+        float facing = kiln.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite().toYRot();
+        pose.mulPose(Axis.YP.rotationDegrees(-facing - 180 + 180 * kiln.getProgress(partialTick)));
+        pose.scale(size, size, size);
+        PizzaToppings.drawOnModel(pizza, Minecraft.getInstance().getBlockRenderer().getBlockModel(item.getBlock().defaultBlockState()),
+                ItemDisplayContext.FIXED, pose, buffers, LightTexture.FULL_BRIGHT, overlay);
         pose.popPose();
     }
 

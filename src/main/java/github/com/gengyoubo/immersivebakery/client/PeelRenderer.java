@@ -80,6 +80,7 @@ public final class PeelRenderer extends BlockEntityWithoutLevelRenderer {
             pose.mulPose(Axis.XP.rotationDegrees(-90));
         }
         renderer.render(stack, ItemDisplayContext.NONE, false, pose, buffers, light, overlay, model);
+        PizzaToppings.drawOnModel(stack, model, ItemDisplayContext.NONE, pose, buffers, light, overlay);
         pose.popPose();
     }
 

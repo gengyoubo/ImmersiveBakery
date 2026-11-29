@@ -97,5 +97,12 @@
   "immersive_bakery.custom_cake.filling": "放入内馅",
   "immersive_bakery.custom_cake.cream": "放入奶油层",
   "immersive_bakery.custom_cake.topping": "蛋糕已完成，可继续添加装饰",
-  "immersive_bakery.custom_cake.complete": "蛋糕已完成"
+  "immersive_bakery.custom_cake.complete": "蛋糕已完成",
+  "immersive_bakery.pizza.tomato": "放上一个番茄",
+  "immersive_bakery.pizza.spread": "按住番茄，在饼上抹开成番茄酱",
+  "immersive_bakery.pizza.toppings": "放上配料（最多 %2$s 样），或直接放奶酪",
+  "immersive_bakery.pizza.more": "配料 %s/%s · 再放配料或放奶酪 · 点一下取回",
+  "immersive_bakery.pizza.cheese": "配料放满了，放上奶酪",
+  "immersive_bakery.pizza.grate": "按住奶酪，在饼上来回擦",
+  "immersive_bakery.pizza.peel": "用炉铲铲起生披萨"
 }
