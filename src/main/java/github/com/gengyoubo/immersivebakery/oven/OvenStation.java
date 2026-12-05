@@ -27,6 +27,7 @@ public final class OvenStation {
     public static final String POWER = "power";
     public static final String POWERED = "powered";
     public static final String TEMPERATURE = "temperature";
+    public static final String SET_TEMPERATURE = "set_temperature";
     public static final String BAKING_REMAINING = "baking_remaining";
     public static final int MAX_TEMPERATURE = 500;
     public static final int TEMPERATURE_STEP = 5;
@@ -57,6 +58,10 @@ public final class OvenStation {
 
     public static boolean isTemperatureButton(String id) {
         return INCREASE.equals(id) || DECREASE.equals(id);
+    }
+
+    public static boolean isValidTemperature(int temperature) {
+        return temperature >= 0 && temperature <= MAX_TEMPERATURE && temperature % TEMPERATURE_STEP == 0;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

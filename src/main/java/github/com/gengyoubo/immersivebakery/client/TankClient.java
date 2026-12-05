@@ -9,7 +9,6 @@ import com.renyigesai.bakeries.block.YeastTankBlock;
 import com.renyigesai.bakeries.init.BakeriesBlocks;
 import com.renyigesai.bakeries.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
-import github.com.gengyoubo.immersivebakery.client.recipebook.RecipeBook;
 import github.com.gengyoubo.immersivebakery.tank.TankContents;
 import github.com.gengyoubo.immersivebakery.tank.TankStation;
 import java.util.HashMap;
@@ -34,7 +33,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TankClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.fermentation_tank.";
-    private static final String BOOK = "book_open";
     private static final float CAPTION_SECONDS = 4;
     private static final float LID_PER_SECOND = 4;
     private static final AddedItems.Place MOUTH = new AddedItems.Place(4.8F, 5, -5, 3.4F, 3.5F, 18.6F, 5);
@@ -45,7 +43,6 @@ public final class TankClient implements StationBehavior {
     /** Since when tanks were seen fermenting. */
     private static final Map<Level, Map<BlockPos, Long>> FERMENTING = new WeakHashMap<>();
 
-    private final RecipeBook book = new RecipeBook(new TankBook());
     private final AddedItems added = new AddedItems(MOUTH, TankClient::isVessel, vessel -> FoodColors.liquid(liquid(vessel)));
     private float lid;
     @Nullable
@@ -53,41 +50,22 @@ public final class TankClient implements StationBehavior {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> DiegesisClient.registerBehavior(TankStation.ID, view -> new TankClient()));
+        event.enqueueWork(() -> {
+            DiegesisClient.registerBehavior(TankStation.ID, view -> new TankClient());
+            DiegesisClient.addBook(TankStation.ID, view -> new TankBook());
+        });
     }
 
     @Override
     public void onOpen(StationView view) {
         shown = null;
         tick(view);
-        book.opened(view);
-    }
-
-    @Override
-    public void onClose(StationView view) {
-        book.shut(view);
-    }
-
-    @Override
-    public boolean onKey(StationView view, int keyCode, int scanCode, int modifiers) {
-        return book.key(view, keyCode, modifiers);
-    }
-
-    @Override
-    public boolean onChar(StationView view, char character, int modifiers) {
-        return book.typed(view, character);
-    }
-
-    @Override
-    public boolean onScroll(StationView view, String node, double amount) {
-        return BOOK.equals(node) && book.scroll(amount);
     }
 
     @Override
     public void onSceneReady(StationView view) {
         added.setup(view);
         shown = null;
-        view.node(BOOK).ifPresent(node -> node.setPainter(book));
         view.node("jar").ifPresent(node -> node.setPainter((pose, buffers, light) -> {
             if (view.isBlockHidden()) {
                 BlockState tank = view.level().getBlockState(view.pos());
@@ -114,7 +92,6 @@ public final class TankClient implements StationBehavior {
 
     @Override
     public void frame(StationView view, float deltaSeconds) {
-        book.frame(view, deltaSeconds);
         boolean open = view.isInUse() && shown != null && (!TankContents.isFermenting(shown) || !added.isEmpty());
         lid = Mth.clamp(lid + (open ? deltaSeconds : -deltaSeconds) * LID_PER_SECOND, 0, 1);
         added.frame(view, deltaSeconds);
@@ -122,10 +99,6 @@ public final class TankClient implements StationBehavior {
 
     @Override
     public boolean onItemClick(StationView view, String node, ItemStack stack, int button, boolean shift) {
-        if (BOOK.equals(node)) {
-            book.click(view, button);
-            return true;
-        }
         if (!"tank".equals(node) || TankContents.use(view.level().getBlockState(view.pos()), stack) == null) {
             return false;
         }
@@ -135,9 +108,7 @@ public final class TankClient implements StationBehavior {
 
     @Override
     public void onEvent(StationView view, SceneEvent event) {
-        if (event instanceof SceneEvent.Click click && BOOK.equals(click.node())) {
-            book.click(view, click.button());
-        } else if (event instanceof SceneEvent.Click click && "tank".equals(click.node())) {
+        if (event instanceof SceneEvent.Click click && "tank".equals(click.node())) {
             view.sendAction(TankStation.ACTION_TAKE, new CompoundTag());
         }
     }

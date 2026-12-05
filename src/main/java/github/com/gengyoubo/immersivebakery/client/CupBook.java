@@ -1,8 +1,10 @@
 package github.com.gengyoubo.immersivebakery.client;
 
 import com.pockyl.diegesis.api.client.StationView;
+import com.pockyl.diegesis.api.client.book.BookPage;
+import com.pockyl.diegesis.api.client.book.BookSource;
 import com.renyigesai.bakeries.block.glass_drink_cup.GlassDrinkCupBlockEntity;
-import github.com.gengyoubo.immersivebakery.client.recipebook.RecipeBook;
+import com.renyigesai.bakeries.init.BakeriesBlocks;
 import github.com.gengyoubo.immersivebakery.cup.CupContents;
 import github.com.gengyoubo.immersivebakery.cup.CupStation;
 import java.util.List;
@@ -10,11 +12,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 /** The cup's book: the drinks mixed in it. */
-final class CupBook implements RecipeBook.Source {
+final class CupBook implements BookSource {
     @Override
-    public List<RecipeBook.Page> pages(StationView view) {
-        return CupContents.recipes(view.level()).stream().map(recipe -> new RecipeBook.Page(recipe.getId(),
-                recipe.getResultItem(view.level().registryAccess()), recipe.getIngredients(), List.of(), null, null)).toList();
+    public List<BookPage> pages(StationView view) {
+        return CupContents.recipes(view.level()).stream().map(recipe -> new BookPage(recipe.getId(),
+                recipe.getResultItem(view.level().registryAccess()), recipe.getIngredients())).toList();
     }
 
     @Override
@@ -23,7 +25,7 @@ final class CupBook implements RecipeBook.Source {
     }
 
     @Override
-    public void picked(StationView view, RecipeBook.Page page) {
+    public void picked(StationView view, BookPage page, boolean shift) {
         CompoundTag data = new CompoundTag();
         data.putString(CupStation.RECIPE, page.key().toString());
         view.sendAction(CupStation.ACTION_FILL, data);
@@ -35,15 +37,24 @@ final class CupBook implements RecipeBook.Source {
         return made == null ? null : made.getId();
     }
 
-    /** One drink is often the beginning of another. */
     @Override
-    public boolean fits(StationView view, Object key) {
+    public boolean openByDefault() {
         return true;
     }
 
     @Override
+    public boolean hasFilter() {
+        return true;
+    }
+
+    @Override
+    public ItemStack filterIcon() {
+        return new ItemStack(BakeriesBlocks.DRINK_CUP.get());
+    }
+
+    @Override
     public String memory() {
-        return "drink_cup";
+        return CupStation.ID.toString();
     }
 
     private static List<ItemStack> in(StationView view) {

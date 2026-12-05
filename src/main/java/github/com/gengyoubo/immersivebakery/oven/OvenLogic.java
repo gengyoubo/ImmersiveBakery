@@ -9,6 +9,7 @@ import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
 import com.renyigesai.bakeries.recipe.oven.OvenRecipe;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -101,6 +102,16 @@ final class OvenLogic implements StationLogic {
     public void onCustomAction(StationContext station, Player player, String action, CompoundTag data) {
         if (OvenStation.isTemperatureButton(action)) {
             onButton(station, player, action);
+            return;
+        }
+        if (!OvenStation.SET_TEMPERATURE.equals(action) || !data.contains(OvenStation.TEMPERATURE, Tag.TAG_INT)
+                || !isPresent(station) || !oven.stillValid(player)) {
+            return;
+        }
+        int temperature = data.getInt(OvenStation.TEMPERATURE);
+        if (OvenStation.isValidTemperature(temperature) && temperature != oven.getTemperature(oven)) {
+            oven.setTemperature(oven, temperature);
+            syncControls(station);
         }
     }
 

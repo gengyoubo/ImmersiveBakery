@@ -7,7 +7,7 @@
     ]},
   "work_plane": 9,
   "idle_visible": true,
-  "clear_view": {"surface": "placing"},
+  "clear_view": {"blocks": false, "surface": "placing"},
   "interface": {"inventory_panel": false, "hide_player": true},
   "inventory_drawer": {"side": "bottom", "style": "minimal", "always_open": true, "compact": true, "background": "#00000000", "slot_color": "#8C1E140C", "carry_size": 3.2},
   "placing": {

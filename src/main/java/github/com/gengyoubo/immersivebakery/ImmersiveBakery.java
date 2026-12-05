@@ -1,6 +1,5 @@
 package github.com.gengyoubo.immersivebakery;
 
-import github.com.gengyoubo.immersivebakery.api.player.PlayerImmersionNetwork;
 import github.com.gengyoubo.immersivebakery.basket.BreadBasketStation;
 import github.com.gengyoubo.immersivebakery.blender.BlenderStation;
 import github.com.gengyoubo.immersivebakery.box.CakeBoxStation;
@@ -25,7 +24,6 @@ public final class ImmersiveBakery {
     public static final String MOD_ID = "immersive_bakery";
 
     public ImmersiveBakery() {
-        PlayerImmersionNetwork.register();
         ToasterStation.register();
         OvenStation.register();
         FermentationStation.register();

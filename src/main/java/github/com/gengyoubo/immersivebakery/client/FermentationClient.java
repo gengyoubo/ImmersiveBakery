@@ -26,7 +26,15 @@ public final class FermentationClient implements StationBehavior {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> DiegesisClient.registerBehavior(FermentationStation.ID, view -> new FermentationClient()));
+        event.enqueueWork(() -> {
+            DiegesisClient.registerBehavior(FermentationStation.ID, view -> new FermentationClient());
+            DiegesisClient.addBehavior(FermentationStation.ID, view -> new StationNumberInput(FermentationStation.DURATION,
+                    FermentationStation.SET_DURATION, FermentationStation::isValidDuration,
+                    duration -> Component.translatable("immersive_bakery.fermentation_box.duration_value", duration).getString(),
+                    Component.translatable("immersive_bakery.fermentation_box.edit_duration"),
+                    Component.translatable("immersive_bakery.fermentation_box.duration_range", FermentationStation.MIN_DURATION,
+                            FermentationStation.MAX_DURATION)));
+        });
     }
 
     @Override

@@ -3,10 +3,10 @@ package github.com.gengyoubo.immersivebakery.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import github.com.gengyoubo.immersivebakery.api.player.PlayerImmersionScreen;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
@@ -18,10 +18,6 @@ import net.minecraft.world.item.ItemStack;
 
 /** Bakeries' sieve as it is held, what lies in it and what falls out of it. */
 final class FlourSievePainter {
-    /** Of the middle of the mesh in the item's model, blocks. */
-    private static final float MESH_X = 0.5F;
-    private static final float MESH_Y = 1.5F / 16;
-    private static final float MESH_Z = 4.5F / 16;
     /** Light, so that it takes on any colour. */
     private static final ResourceLocation POWDER = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/white_concrete_powder.png");
     private static final float HEAP_RADIUS = 2.7F / 16;
@@ -75,9 +71,7 @@ final class FlourSievePainter {
         }
     }
 
-    void drawFalling(PlayerImmersionScreen.Scene scene, int color, float seconds) {
-        VertexConsumer out = scene.buffers().getBuffer(RenderType.entityCutoutNoCull(POWDER));
-        PoseStack.Pose pose = scene.pose().last();
+    void advance(float seconds) {
         grains.removeIf(grain -> {
             grain.age += seconds;
             if (grain.age < 0) {
@@ -87,68 +81,63 @@ final class FlourSievePainter {
             grain.x += grain.speedX * seconds;
             grain.y += grain.speedY * seconds;
             grain.z += grain.speedZ * seconds;
-            float size = grain.size * (1 - 0.5F * grain.age / GRAIN_SECONDS);
-            vertex(out, pose, grain.x - size, grain.y, grain.z, color, 1, scene.light());
-            vertex(out, pose, grain.x, grain.y - size, grain.z, color, 1, scene.light());
-            vertex(out, pose, grain.x + size, grain.y, grain.z, color, 1, scene.light());
-            vertex(out, pose, grain.x, grain.y + size, grain.z, color, 1, scene.light());
             return grain.age > GRAIN_SECONDS;
         });
     }
 
-    /** From the middle of its mesh; {@code turn} is where its handle points, degrees from towards the player. */
-    static void drawSieve(PlayerImmersionScreen.Scene scene, ItemStack sieve, float turn) {
-        Minecraft minecraft = Minecraft.getInstance();
-        PoseStack pose = scene.pose();
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(turn));
-        // Items are drawn from the middle of their block.
-        pose.translate(0.5F - MESH_X, 0.5F - MESH_Y, 0.5F - MESH_Z);
-        minecraft.getItemRenderer().render(sieve, ItemDisplayContext.NONE, false, pose, scene.buffers(), scene.light(), OverlayTexture.NO_OVERLAY,
-                minecraft.getItemRenderer().getModel(sieve, minecraft.level, minecraft.player, 0));
-        pose.popPose();
+    void drawFalling(PoseStack poseStack, MultiBufferSource buffers, int light, int color) {
+        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(POWDER));
+        PoseStack.Pose pose = poseStack.last();
+        for (Grain grain : grains) {
+            if (grain.age < 0) {
+                continue;
+            }
+            float size = grain.size * (1 - 0.5F * grain.age / GRAIN_SECONDS);
+            vertex(out, pose, grain.x - size, grain.y, grain.z, color, 1, light);
+            vertex(out, pose, grain.x, grain.y - size, grain.z, color, 1, light);
+            vertex(out, pose, grain.x + size, grain.y, grain.z, color, 1, light);
+            vertex(out, pose, grain.x, grain.y + size, grain.z, color, 1, light);
+        }
     }
 
     /** On the mesh, from its middle; {@code amount} from 0 to 1, leaning to the side it was thrown to. */
-    static void drawHeap(PlayerImmersionScreen.Scene scene, int color, float amount, float lean) {
+    static void drawHeap(PoseStack pose, MultiBufferSource buffers, int light, int color, float amount, float lean) {
         if (amount <= 0) {
             return;
         }
-        VertexConsumer out = scene.buffers().getBuffer(RenderType.entityCutoutNoCull(POWDER));
-        PoseStack.Pose pose = scene.pose().last();
+        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(POWDER));
+        PoseStack.Pose at = pose.last();
         float wide = HEAP_RADIUS * (0.45F + 0.55F * amount);
         float high = HEAP_HEIGHT * amount;
         for (int ring = 0; ring < HEAP_RINGS; ring++) {
             for (int side = 0; side < HEAP_SIDES; side++) {
-                corner(out, pose, ring, side, wide, high, lean, color, scene.light());
-                corner(out, pose, ring + 1, side, wide, high, lean, color, scene.light());
-                corner(out, pose, ring + 1, side + 1, wide, high, lean, color, scene.light());
-                corner(out, pose, ring, side + 1, wide, high, lean, color, scene.light());
+                corner(out, at, ring, side, wide, high, lean, color, light);
+                corner(out, at, ring + 1, side, wide, high, lean, color, light);
+                corner(out, at, ring + 1, side + 1, wide, high, lean, color, light);
+                corner(out, at, ring, side + 1, wide, high, lean, color, light);
             }
         }
     }
 
     /** What is put on the mesh, lying there, in a few layers for many; {@code size} from 0 to 1. */
-    static void drawThing(PlayerImmersionScreen.Scene scene, ItemStack thing, float size, int count, float lean) {
+    static void drawThing(PoseStack pose, MultiBufferSource buffers, int light, ItemStack thing, float size, int count, float lean) {
         if (size <= 0.02F) {
             return;
         }
-        PoseStack pose = scene.pose();
         int shown = Math.min(MOST_THINGS, 1 + count / 16);
         for (int i = 0; i < shown; i++) {
             pose.pushPose();
             pose.translate(lean * 0.02F + (i % 2) * 0.02F, 0.006F + 0.022F * i, (i % 3) * 0.015F);
             pose.mulPose(Axis.YP.rotationDegrees(35 * i));
             // Only the top one, which is sifted, shrinks.
-            drawItem(scene, thing, THING * (i == shown - 1 ? size : 1));
+            drawItem(pose, buffers, light, thing, THING * (i == shown - 1 ? size : 1));
             pose.popPose();
         }
     }
 
     /** As it is in the inventory: what is flat there lies. */
-    private static void drawItem(PlayerImmersionScreen.Scene scene, ItemStack thing, float size) {
+    private static void drawItem(PoseStack pose, MultiBufferSource buffers, int light, ItemStack thing, float size) {
         Minecraft minecraft = Minecraft.getInstance();
-        PoseStack pose = scene.pose();
         BakedModel model = minecraft.getItemRenderer().getModel(thing, minecraft.level, minecraft.player, 0);
         pose.pushPose();
         if (model.isGui3d()) {
@@ -160,17 +149,16 @@ final class FlourSievePainter {
             pose.translate(0, 0.5F / 16, 0);
             pose.mulPose(Axis.XP.rotationDegrees(-90));
         }
-        minecraft.getItemRenderer().render(thing, ItemDisplayContext.NONE, false, pose, scene.buffers(), scene.light(), OverlayTexture.NO_OVERLAY, model);
+        minecraft.getItemRenderer().render(thing, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
         pose.popPose();
     }
 
     /** What was sifted, falling out under the mesh; {@code age} from 0 to 1. */
-    static void drawMade(PlayerImmersionScreen.Scene scene, ItemStack made, float x, float age) {
-        PoseStack pose = scene.pose();
+    static void drawMade(PoseStack pose, MultiBufferSource buffers, int light, ItemStack made, float x, float age) {
         pose.pushPose();
         pose.translate(x, -0.08F - 0.55F * age * age, 0.12F + 0.1F * age);
         pose.mulPose(Axis.XP.rotationDegrees(55 + 60 * age));
-        drawItem(scene, made, MADE * Mth.clamp(5 * age, 0, 1));
+        drawItem(pose, buffers, light, made, MADE * Mth.clamp(5 * age, 0, 1));
         pose.popPose();
     }
 

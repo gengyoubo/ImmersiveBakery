@@ -24,7 +24,14 @@ public final class OvenClient implements StationBehavior {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> DiegesisClient.registerBehavior(OvenStation.ID, view -> new OvenClient()));
+        event.enqueueWork(() -> {
+            DiegesisClient.registerBehavior(OvenStation.ID, view -> new OvenClient());
+            DiegesisClient.addBehavior(OvenStation.ID, view -> new StationNumberInput(OvenStation.TEMPERATURE, OvenStation.SET_TEMPERATURE,
+                    OvenStation::isValidTemperature, temperature -> temperature + " °C",
+                    Component.translatable("immersive_bakery.oven.edit_temperature"),
+                    Component.translatable("immersive_bakery.oven.temperature_range", OvenStation.MAX_TEMPERATURE,
+                            OvenStation.TEMPERATURE_STEP)));
+        });
     }
 
     @Override

@@ -31,11 +31,6 @@ final class OvenPanel {
             blit(pose.last(), vertices, -0.2F, (18 - fill) * GAUGE_SCALE, -0.08F,
                     2 * GAUGE_SCALE, fill * GAUGE_SCALE, 20, 166, 2, fill);
         }
-
-        pose.pushPose();
-        pose.translate(0, -5.9F, -0.08F);
-        drawLabel(pose, buffers, temperature + " °C", 0.2F, 0xB02B2927);
-        pose.popPose();
     }
 
     static void drawLabel(PoseStack pose, MultiBufferSource buffers, String label, float scale, int background) {

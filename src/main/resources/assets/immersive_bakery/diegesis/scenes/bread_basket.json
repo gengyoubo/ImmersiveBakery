@@ -2,6 +2,7 @@
   "camera": {"position": [8, 31, -5], "target": [8, 4, 7], "fov": 34},
   "work_plane": 6,
   "idle_visible": true,
+  "clear_view": {"blocks": false},
   "interface": {"inventory_panel": false, "hide_player": true},
   "inventory_drawer": {"side": "bottom", "style": "minimal", "always_open": true, "compact": true, "background": "#00000000", "slot_color": "#8C1E140C", "carry_size": 4},
   "placing": {

@@ -7,6 +7,7 @@ import com.pockyl.diegesis.api.station.StationLogic;
 import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -87,13 +88,26 @@ final class FermentationLogic implements StationLogic {
     public void onCustomAction(StationContext station, Player player, String action, CompoundTag data) {
         if (FermentationStation.isDurationButton(action)) {
             onButton(station, player, action);
+            return;
+        }
+        if (!FermentationStation.SET_DURATION.equals(action) || !data.contains(FermentationStation.DURATION, Tag.TAG_INT)
+                || !isPresent(station) || !box.stillValid(player)) {
+            return;
+        }
+        int duration = data.getInt(FermentationStation.DURATION);
+        if (FermentationStation.isValidDuration(duration)) {
+            setDuration(duration);
+            syncControls(station);
+            syncTimer(station);
         }
     }
 
     private void adjustDuration(int step) {
-        int previous = box.getFermentationMaxTime();
-        int duration = Mth.clamp(previous + step, FermentationStation.MIN_DURATION, FermentationStation.MAX_DURATION);
-        if (duration != previous) {
+        setDuration(Mth.clamp(box.getFermentationMaxTime() + step, FermentationStation.MIN_DURATION, FermentationStation.MAX_DURATION));
+    }
+
+    private void setDuration(int duration) {
+        if (duration != box.getFermentationMaxTime()) {
             box.setFermentationMaxTime(box, duration);
         }
     }

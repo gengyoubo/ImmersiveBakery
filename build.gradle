@@ -58,7 +58,7 @@ dependencies {
     // Required by JEI, which no longer bundles it.
     runtimeOnly fg.deobf("curse.maven:mezzconfig-1689768:9527933")
     implementation fg.deobf("curse.maven:bakeries-1191781:9647930")
-    implementation fg.deobf("curse.maven:diegesis-1790227:9764617")
+    implementation fg.deobf("curse.maven:diegesis-1790227:10047862")
 }
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = [

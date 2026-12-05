@@ -2,6 +2,7 @@
   "camera": {"position": [8, 19, -26], "target": [8, 6.4, 7], "fov": 41},
   "work_plane": 8,
   "idle_visible": false,
+  "clear_view": {"blocks": false},
   "interface": {"inventory_panel": false},
   "inventory_drawer": {
     "side": "bottom",

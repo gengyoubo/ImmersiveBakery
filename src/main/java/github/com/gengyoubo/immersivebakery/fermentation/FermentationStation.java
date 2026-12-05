@@ -27,6 +27,7 @@ public final class FermentationStation {
     public static final String DECREASE = "decrease_duration";
     public static final String INCREASE = "increase_duration";
     public static final String DURATION = "duration";
+    public static final String SET_DURATION = "set_duration";
     public static final String TEMPERATURE = "temperature";
     public static final String PERFECT_TIME = "perfect_time";
     public static final String REMAINING = "fermentation_remaining";
@@ -62,6 +63,10 @@ public final class FermentationStation {
 
     public static boolean isDurationButton(String control) {
         return DECREASE.equals(control) || INCREASE.equals(control);
+    }
+
+    public static boolean isValidDuration(int duration) {
+        return duration >= MIN_DURATION && duration <= MAX_DURATION;
     }
 
     public static boolean canFerment(Level level, ItemStack stack) {

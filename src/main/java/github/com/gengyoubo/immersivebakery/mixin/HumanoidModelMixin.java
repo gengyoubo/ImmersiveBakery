@@ -1,6 +1,6 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import github.com.gengyoubo.immersivebakery.api.player.PlayerImmersionPoses;
+import github.com.gengyoubo.immersivebakery.client.FlourSievePose;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,6 +14,6 @@ abstract class HumanoidModelMixin {
             at = @At("TAIL"))
     private void immersiveBakery$poseWorkingArms(LivingEntity entity, float swing, float swingAmount, float age, float headYaw, float headPitch,
                                                   CallbackInfo ci) {
-        PlayerImmersionPoses.apply((HumanoidModel<?>) (Object) this, entity);
+        FlourSievePose.apply((HumanoidModel<?>) (Object) this, entity);
     }
 }
