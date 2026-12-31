@@ -1,0 +1,23 @@
+{
+  "camera": {"position": [8, 33, -18], "target": [8, 6.5, 8], "fov": 44},
+  "work_plane": 9.5,
+  "idle_visible": false,
+  "interface": {"inventory_panel": false},
+  "inventory_drawer": {"side": "bottom", "style": "minimal", "always_open": true, "compact": true, "background": "#00000000", "slot_color": "#8C1E140C", "carry_size": 4},
+  "nodes": [
+    {"id": "jars", "pos": [0, 0, 0], "pickable": false},
+    {"id": "added_0", "pos": [4, 11.5, 4], "hidden": true, "pickable": false},
+    {"id": "stream_0", "pos": [4.9, 0, 4], "pickable": false},
+    {"id": "tank_0", "pos": [4, 0, 4], "collider": {"from": [-3.3, 0, -3.3], "to": [3.3, 11.4, 3.3]}, "takes_items": true},
+    {"id": "added_1", "pos": [12, 11.5, 4], "hidden": true, "pickable": false},
+    {"id": "stream_1", "pos": [12.9, 0, 4], "pickable": false},
+    {"id": "tank_1", "pos": [12, 0, 4], "collider": {"from": [-3.3, 0, -3.3], "to": [3.3, 11.4, 3.3]}, "takes_items": true},
+    {"id": "added_2", "pos": [4, 11.5, 12], "hidden": true, "pickable": false},
+    {"id": "stream_2", "pos": [4.9, 0, 12], "pickable": false},
+    {"id": "tank_2", "pos": [4, 0, 12], "collider": {"from": [-3.3, 0, -3.3], "to": [3.3, 11.4, 3.3]}, "takes_items": true},
+    {"id": "added_3", "pos": [12, 11.5, 12], "hidden": true, "pickable": false},
+    {"id": "stream_3", "pos": [12.9, 0, 12], "pickable": false},
+    {"id": "tank_3", "pos": [12, 0, 12], "collider": {"from": [-3.3, 0, -3.3], "to": [3.3, 11.4, 3.3]}, "takes_items": true},
+    {"id": "book_open", "pos": [26, 14, 2], "rotation": [-50, 0, 0], "scale": 1.0, "hidden": true, "collider": {"from": [-5.3, -0.4, -3.9], "to": [5.3, 1.4, 3.9]}}
+  ]
+}

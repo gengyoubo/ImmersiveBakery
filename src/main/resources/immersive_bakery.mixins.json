@@ -16,7 +16,10 @@
     "MokaPotBlockEntityMixin",
     "BakeriesEventsMixin",
     "CustomCakeBlockMixin",
-    "CustomCakeItemMixin"
+    "CustomCakeItemMixin",
+    "PowderTankMixin",
+    "PowderTankBlockMixin",
+    "PowderTankBlockEntityMixin"
   ],
   "client": [
     "OvenRenderMixin",
@@ -27,6 +30,7 @@
     "BlenderRendererMixin",
     "MokaPotRenderMixin",
     "CakeBoxRenderMixin",
+    "PowderTankRendererMixin",
     "StoneKilnShovelItemMixin",
     "StoneKilnOverlayMixin",
     "GlassDrinkCupOverlayMixin",

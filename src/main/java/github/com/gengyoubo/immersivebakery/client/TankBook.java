@@ -3,16 +3,18 @@ package github.com.gengyoubo.immersivebakery.client;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.client.book.BookPage;
 import com.pockyl.diegesis.api.client.book.BookSource;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.init.BakeriesItems;
+import github.com.gengyoubo.immersivebakery.tank.Tank;
+import github.com.gengyoubo.immersivebakery.tank.TankContents;
 import github.com.gengyoubo.immersivebakery.tank.TankRecipe;
 import github.com.gengyoubo.immersivebakery.tank.TankStation;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.state.BlockState;
 
 /** The tank's book: what it makes, and the bottles that is taken out with. */
 final class TankBook implements BookSource {
@@ -29,19 +31,30 @@ final class TankBook implements BookSource {
 
     @Override
     public List<ItemStack> inStation(StationView view) {
-        return TankRecipe.lyingIn(tank(view));
+        if (!isStacked(view)) {
+            return TankRecipe.lyingIn(Tank.of(view.level(), view.pos()));
+        }
+        // What was begun in one tank or another, each only once.
+        return Arrays.stream(TankRecipe.values()).flatMap(recipe -> tanks(view).filter(slot -> recipe.isBegunIn(Tank.of(view.level(), view.pos(), slot)))
+                .limit(1).boxed()).distinct().flatMap(slot -> TankRecipe.lyingIn(Tank.of(view.level(), view.pos(), slot)).stream()).toList();
     }
 
     @Override
     public void picked(StationView view, BookPage page, boolean shift) {
         CompoundTag data = new CompoundTag();
+        // The server looks for the tank it goes into.
+        data.putInt(TankStation.SLOT, tanks(view).findFirst().orElse(0));
         data.putString(TankStation.RECIPE, page.key().toString());
         view.sendAction(TankStation.ACTION_FILL, data);
     }
 
     @Override
     public Object current(StationView view) {
-        return Arrays.stream(TankRecipe.values()).filter(recipe -> recipe.isMadeIn(tank(view))).map(TankRecipe::id).findFirst().orElse(null);
+        if (isStacked(view)) {
+            // They make this and that.
+            return null;
+        }
+        return Arrays.stream(TankRecipe.values()).filter(recipe -> recipe.isMadeIn(Tank.of(view.level(), view.pos()))).map(TankRecipe::id).findFirst().orElse(null);
     }
 
     @Override
@@ -56,7 +69,7 @@ final class TankBook implements BookSource {
 
     @Override
     public ItemStack filterIcon() {
-        return new ItemStack(BakeriesBlocks.FERMENTATION_TANK.get());
+        return new ItemStack(BakeriesItems.FERMENTATION_TANK.get());
     }
 
     @Override
@@ -64,7 +77,11 @@ final class TankBook implements BookSource {
         return TankStation.ID.toString();
     }
 
-    private static BlockState tank(StationView view) {
-        return view.level().getBlockState(view.pos());
+    private static boolean isStacked(StationView view) {
+        return TankContents.isStacked(view.level().getBlockState(view.pos()));
+    }
+
+    private static IntStream tanks(StationView view) {
+        return IntStream.range(0, Tank.MOST).filter(slot -> Tank.isThere(view.level(), view.pos(), slot));
     }
 }

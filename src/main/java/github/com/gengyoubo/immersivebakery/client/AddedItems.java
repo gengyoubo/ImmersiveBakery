@@ -26,6 +26,8 @@ final class AddedItems {
     private static final float STREAM_UNTIL = 0.75F;
     private static final float DROPPED = 0.8F;
 
+    private final String item;
+    private final String stream;
     private final Place place;
     private final Predicate<ItemStack> isVessel;
     private final ToIntFunction<ItemStack> color;
@@ -44,6 +46,13 @@ final class AddedItems {
     }
 
     AddedItems(Place place, Predicate<ItemStack> isVessel, ToIntFunction<ItemStack> color) {
+        this("", place, isVessel, color);
+    }
+
+    /** Where the scene has more than one mouth: {@code suffix} is what the names of the nodes of this end with. */
+    AddedItems(String suffix, Place place, Predicate<ItemStack> isVessel, ToIntFunction<ItemStack> color) {
+        this.item = ITEM + suffix;
+        this.stream = STREAM + suffix;
         this.place = place;
         this.isVessel = isVessel;
         this.color = color;
@@ -53,7 +62,7 @@ final class AddedItems {
         added.clear();
         time = 0;
         // As it is, with its potion and all.
-        view.node(ITEM).ifPresent(node -> node.setPainter((pose, buffers, light) -> {
+        view.node(item).ifPresent(node -> node.setPainter((pose, buffers, light) -> {
             if (!added.isEmpty()) {
                 pose.pushPose();
                 pose.scale(place.itemSize, place.itemSize, place.itemSize);
@@ -62,7 +71,7 @@ final class AddedItems {
                 pose.popPose();
             }
         }));
-        view.node(STREAM).ifPresent(node -> node.setPainter((pose, buffers, light) -> {
+        view.node(stream).ifPresent(node -> node.setPainter((pose, buffers, light) -> {
             float at = time / SECONDS;
             if (!added.isEmpty() && isVessel.test(added.peek()) && at > STREAM_FROM) {
                 float fallen = place.streamTop - place.streamBottom;
@@ -101,7 +110,7 @@ final class AddedItems {
     }
 
     void frame(StationView view, float deltaSeconds) {
-        NodeView node = view.node(ITEM).orElse(null);
+        NodeView node = view.node(item).orElse(null);
         if (node == null) {
             return;
         }
