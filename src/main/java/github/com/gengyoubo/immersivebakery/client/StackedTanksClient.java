@@ -4,7 +4,7 @@ import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlock;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.tank.Tank;
 import github.com.gengyoubo.immersivebakery.tank.TankContents;
@@ -16,16 +16,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 /**
  * Two to four tanks in a block, each with what it holds. The scene has a place for each: 0 and 1 in front, 2 and 3 behind, from low x
  * to high. Bakeries numbers the tanks the same way, but as the block is turned and not as the player stands.
  */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class StackedTanksClient implements StationBehavior {
     private static final String TANK = "tank_";
     private static final float CAPTION_SECONDS = 4;
@@ -125,7 +125,7 @@ public final class StackedTanksClient implements StationBehavior {
             int slot = data.getInt(TankStation.SLOT);
             for (int place = 0; place < Tank.MOST; place++) {
                 if (slot(view, place) == slot) {
-                    added[place].add(ItemStack.of(data.getCompound(TankStation.ITEM)));
+                    added[place].add(ItemStack.parseOptional(view.level().registryAccess(), data.getCompound(TankStation.ITEM)));
                 }
             }
         }

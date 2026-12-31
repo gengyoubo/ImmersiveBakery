@@ -5,7 +5,7 @@ import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.state.StationState;
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlockEntity;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.fermentation.FermentationStation;
 import net.minecraft.nbt.CompoundTag;
@@ -13,12 +13,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class FermentationClient implements StationBehavior {
     private static final WorkBlockButtons BUTTONS = new WorkBlockButtons();
     private static final float NEEDLE_SWING = 35 * Mth.DEG_TO_RAD;

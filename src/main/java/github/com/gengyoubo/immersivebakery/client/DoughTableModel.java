@@ -1,5 +1,6 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.resources.ResourceLocation;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -10,17 +11,18 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.IQuadTransformer;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** The placed table without the rolling pin on its board: the scene has one that can be taken in the hand. */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 final class DoughTableModel extends BakedModelWrapper<BakedModel> {
+    private static final ResourceLocation TABLE = ResourceLocation.fromNamespaceAndPath("bakeries", "dough_crafting_table");
     /** The board's upper face; only the pin is higher. */
     private static final float BOARD = 17.01F / 16;
 
@@ -30,9 +32,8 @@ final class DoughTableModel extends BakedModelWrapper<BakedModel> {
 
     @SubscribeEvent
     public static void wrap(ModelEvent.ModifyBakingResult event) {
-        event.getModels().replaceAll((location, model) -> location instanceof ModelResourceLocation variant
-                && variant.getNamespace().equals("bakeries") && variant.getPath().equals("dough_crafting_table")
-                && !variant.getVariant().equals("inventory") ? new DoughTableModel(model) : model);
+        event.getModels().replaceAll((location, model) -> location.id().equals(TABLE)
+                && !location.getVariant().equals(ModelResourceLocation.INVENTORY_VARIANT) ? new DoughTableModel(model) : model);
     }
 
     @Override

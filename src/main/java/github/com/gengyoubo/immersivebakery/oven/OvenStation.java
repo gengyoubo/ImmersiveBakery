@@ -1,25 +1,25 @@
 package github.com.gengyoubo.immersivebakery.oven;
 
+import com.renyigesai.bakeries.common.recipe.oven.OvenRecipeInput;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.ControlSpec;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.recipe.oven.OvenRecipe;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.recipe.oven.OvenRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
 public final class OvenStation {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveBakery.MOD_ID, "oven");
     public static final String INCREASE = "increase_temperature";
@@ -67,7 +67,7 @@ public final class OvenStation {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void restrictNativeMenu(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof OvenBlockEntity oven && OvenPower.isPowered(oven)) {
-            event.setUseBlock(Event.Result.DENY);
+            event.setUseBlock(TriState.FALSE);
         }
     }
 
@@ -79,8 +79,8 @@ public final class OvenStation {
         if (level.isClientSide()) {
             // Bakeries' OvenRecipe.matches only runs on the server, but its ingredients are synced.
             return recipes.getAllRecipesFor(OvenRecipe.Type.INSTANCE).stream()
-                    .anyMatch(recipe -> recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
+                    .anyMatch(recipe -> recipe.value().getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
         }
-        return recipes.getRecipeFor(OvenRecipe.Type.INSTANCE, new SimpleContainer(stack), level).isPresent();
+        return recipes.getRecipeFor(OvenRecipe.Type.INSTANCE, new OvenRecipeInput(stack), level).isPresent();
     }
 }

@@ -1,5 +1,6 @@
 package github.com.gengyoubo.immersivebakery.bread;
 
+import com.renyigesai.bakeries.common.blocks.mould_cake.MouldCakeBlockEntity;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
@@ -42,8 +43,9 @@ final class BreadLogic implements StationLogic {
         }
         BlockState bread = station.blockState();
         if (BreadStation.ACTION_LOOSEN.equals(action) && BreadCutting.isInMould(bread)) {
+            ItemStack cake = station.blockEntity() instanceof MouldCakeBlockEntity mould ? mould.getItems().getStackInSlot(0) : ItemStack.EMPTY;
             station.effect(BreadStation.EFFECT_LOOSENED, "bread");
-            apply(station, player, BreadCutting.loosen(bread), SoundEvents.LANTERN_BREAK);
+            apply(station, player, BreadCutting.loosen(bread, cake), SoundEvents.LANTERN_BREAK);
             setCut(station, 0);
         } else if (BreadStation.ACTION_CUT.equals(action) && BreadCutting.isCuttable(bread)) {
             int line = data.getInt(BreadStation.LINE);
@@ -66,7 +68,7 @@ final class BreadLogic implements StationLogic {
     private static void apply(StationContext station, Player player, BreadCutting.Result result, SoundEvent sound) {
         station.level().playSound(null, station.pos(), sound, SoundSource.BLOCKS, 0.8F, 0.8F);
         ItemStack knife = station.state().getItem(KNIFE).copy();
-        knife.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        knife.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         station.state().setItem(KNIFE, knife);
         for (ItemStack stack : result.given()) {
             ItemStack given = stack.copy();

@@ -1,7 +1,8 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
-import com.renyigesai.bakeries.inventory.blender.BlenderMenu;
+import org.spongepowered.asm.mixin.Final;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.inventory.blender.BlenderMenu;
 import github.com.gengyoubo.immersivebakery.blender.BlenderPower;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,11 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = BlenderMenu.class, remap = false)
 abstract class BlenderMenuMixin {
-    @Shadow public abstract BlenderBlockEntity getBlockEntity();
+    @Shadow @Final private BlenderBlockEntity blockEntity;
 
-    @Inject(method = {"stillValid", "m_6875_"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = "stillValid", at = @At("HEAD"), cancellable = true)
     private void immersiveBakery$closeWhilePowered(Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (!BlenderPower.allowsNativeMenu(getBlockEntity())) {
+        if (!BlenderPower.allowsNativeMenu(blockEntity)) {
             cir.setReturnValue(false);
         }
     }

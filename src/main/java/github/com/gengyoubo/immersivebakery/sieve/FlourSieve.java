@@ -1,12 +1,14 @@
 package github.com.gengyoubo.immersivebakery.sieve;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.init.BakeriesItems;
-import com.renyigesai.bakeries.recipe.flour_sieve.FlourSieveRecipe;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
+import com.renyigesai.bakeries.common.recipe.FlourSieveRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
@@ -46,15 +48,15 @@ public final class FlourSieve {
                 .register();
     }
 
-    public static Optional<FlourSieveRecipe> recipe(ItemStack ingredient, Level level) {
+    public static Optional<RecipeHolder<FlourSieveRecipe>> recipe(ItemStack ingredient, Level level) {
         // Bakeries' matches() is for the server only.
         return ingredient.isEmpty() ? Optional.empty() : level.getRecipeManager().getAllRecipesFor(FlourSieveRecipe.Type.INSTANCE).stream()
-                .filter(recipe -> !recipe.getIngredients().isEmpty() && recipe.getIngredients().get(0).test(ingredient))
+                .filter(recipe -> !recipe.value().getIngredients().isEmpty() && recipe.value().getIngredients().get(0).test(ingredient))
                 .findFirst();
     }
 
     public static ItemStack result(ItemStack ingredient, Level level) {
-        return recipe(ingredient, level).map(recipe -> recipe.getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
+        return recipe(ingredient, level).map(recipe -> recipe.value().getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
     }
 
     private static final class Sifting implements StationLogic {
@@ -104,7 +106,7 @@ public final class FlourSieve {
                 return;
             }
             ItemStack input = station.state().getItem(INPUT);
-            boolean replace = !input.isEmpty() && !ItemStack.isSameItemSameTags(input, stack);
+            boolean replace = !input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack);
             int room = stack.getMaxStackSize() - (replace ? 0 : input.getCount());
             int moved = Math.min(one ? 1 : stack.getCount(), room);
             if (moved <= 0) {
@@ -144,10 +146,10 @@ public final class FlourSieve {
                 int progress = state.getInt(PROGRESS) + 1;
                 if (progress == STROKES) {
                     state.putInt(BATCHES, state.getInt(BATCHES) + 1);
-                    state.put(MADE, made.save(new CompoundTag()));
+                    state.put(MADE, made.save(player.registryAccess()));
                     station.state().setItem(INPUT, input.copyWithCount(input.getCount() - 1));
                     station.heldHand().ifPresent(hand ->
-                            station.heldStack().hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand)));
+                            station.heldStack().hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand)));
                     player.getInventory().placeItemBackInInventory(made);
                     progress = 0;
                 }

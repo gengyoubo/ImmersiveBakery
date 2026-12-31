@@ -1,7 +1,7 @@
 package github.com.gengyoubo.immersivebakery.fermentation;
 
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlock;
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlock;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlockEntity;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.util.Mth;
 
@@ -54,7 +54,7 @@ public final class FermentationPower {
         int chosen = duration < FermentationStation.MIN_DURATION ? box.getPerfectTime() : duration;
         int limited = Mth.clamp(chosen, FermentationStation.MIN_DURATION, FermentationStation.MAX_DURATION);
         if (limited != duration) {
-            box.setFermentationMaxTime(box, limited);
+            box.addFermentationMaxTime(box, limited - duration);
         }
     }
 

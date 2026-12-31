@@ -1,12 +1,13 @@
 package github.com.gengyoubo.immersivebakery.oven;
 
+import net.minecraft.sounds.SoundEvents;
+import com.renyigesai.bakeries.common.init.BakeriesSounds;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.oven.OvenBlock;
-import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
-import com.renyigesai.bakeries.recipe.oven.OvenRecipe;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlock;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -34,7 +35,7 @@ final class OvenLogic implements StationLogic {
             wasLit = oven.getBlockState().getValue(OvenBlock.LIT);
             if (!wasLit) {
                 setDoorOpen(station, true);
-                playSound(station, oven.getOpenSound());
+                playSound(station, BakeriesSounds.OVEN_OPEN.get());
             }
             syncControls(station);
             syncTimer(station);
@@ -45,7 +46,7 @@ final class OvenLogic implements StationLogic {
     public void onClose(StationContext station, Player player) {
         if (isPresent(station) && !oven.getBlockState().getValue(OvenBlock.LIT)) {
             setDoorOpen(station, false);
-            playSound(station, oven.getCloseSound());
+            playSound(station, SoundEvents.IRON_TRAPDOOR_CLOSE);
         }
     }
 
@@ -86,12 +87,12 @@ final class OvenLogic implements StationLogic {
             syncTimer(station);
             return;
         }
-        int oldTemperature = oven.getTemperature(oven);
+        int oldTemperature = oven.getTemperature();
         int offset = Math.floorMod(oldTemperature, OvenStation.TEMPERATURE_STEP);
         if (OvenStation.INCREASE.equals(control) && oldTemperature < OvenStation.MAX_TEMPERATURE) {
-            oven.addTemperature(oven, OvenStation.TEMPERATURE_STEP - offset);
+            oven.addTemperature(OvenStation.TEMPERATURE_STEP - offset);
         } else if (OvenStation.DECREASE.equals(control) && oldTemperature > 0) {
-            oven.subTemperature(oven, offset == 0 ? OvenStation.TEMPERATURE_STEP : offset);
+            oven.subTemperature(offset == 0 ? OvenStation.TEMPERATURE_STEP : offset);
         } else {
             return;
         }
@@ -109,8 +110,8 @@ final class OvenLogic implements StationLogic {
             return;
         }
         int temperature = data.getInt(OvenStation.TEMPERATURE);
-        if (OvenStation.isValidTemperature(temperature) && temperature != oven.getTemperature(oven)) {
-            oven.setTemperature(oven, temperature);
+        if (OvenStation.isValidTemperature(temperature) && temperature != oven.getTemperature()) {
+            oven.setTemperature(temperature);
             syncControls(station);
         }
     }
@@ -124,7 +125,7 @@ final class OvenLogic implements StationLogic {
     }
 
     private void syncControls(StationContext station) {
-        station.state().setControl(OvenStation.TEMPERATURE, oven.getTemperature(oven));
+        station.state().setControl(OvenStation.TEMPERATURE, oven.getTemperature());
         station.state().setControl(OvenStation.POWERED, OvenPower.isPowered(oven) ? 1 : 0);
     }
 
@@ -137,7 +138,7 @@ final class OvenLogic implements StationLogic {
             }
             int target = oven.max_cooking_times[slot];
             if (target <= 0) {
-                target = oven.getCurrentRecipe(slot).map(OvenRecipe::getTime).orElse(-1);
+                target = oven.getCurrentRecipe(slot).map(recipe -> recipe.value().getTime()).orElse(-1);
             }
             if (target < 0) {
                 continue;
@@ -178,13 +179,13 @@ final class OvenLogic implements StationLogic {
             if (ItemStack.matches(oven.getItem(slot), stack)) {
                 return;
             }
-            if (!ItemStack.isSameItemSameTags(oven.getItem(slot), stack)) {
+            if (!ItemStack.isSameItemSameComponents(oven.getItem(slot), stack)) {
                 oven.cooking_times[slot] = 0;
                 oven.max_cooking_times[slot] = 0;
             }
             oven.getItemHandler().setStackInSlot(slot, stack.copy());
             if (OvenPower.canCook(oven)) {
-                OvenBlockEntity.setFire(oven.getLevel(), oven.getBlockPos(), oven);
+                OvenBlockEntity.setFire(oven.getLevel(), oven.getBlockPos(), oven.getBlockState(), oven);
             }
             OvenBlockEntity.updateBlock(oven);
         }

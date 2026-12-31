@@ -12,8 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -64,7 +64,7 @@ final class DrawerView {
 
     /** Before anything is used. */
     static void listen() {
-        MinecraftForge.EVENT_BUS.addListener(DrawerView::onUse);
+        NeoForge.EVENT_BUS.addListener(DrawerView::onUse);
     }
 
     private static void onUse(PlayerInteractEvent.RightClickBlock event) {

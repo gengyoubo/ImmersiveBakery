@@ -4,7 +4,7 @@ import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -108,7 +108,7 @@ final class FermentationLogic implements StationLogic {
 
     private void setDuration(int duration) {
         if (duration != box.getFermentationMaxTime()) {
-            box.setFermentationMaxTime(box, duration);
+            box.addFermentationMaxTime(box, duration - box.getFermentationMaxTime());
         }
     }
 

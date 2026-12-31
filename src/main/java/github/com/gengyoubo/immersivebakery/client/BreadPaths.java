@@ -2,7 +2,7 @@ package github.com.gengyoubo.immersivebakery.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.renyigesai.bakeries.block.MouldToastBlock;
+import com.renyigesai.bakeries.common.blocks.MouldToastBlock;
 import github.com.gengyoubo.immersivebakery.bread.BreadCutting;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,20 +24,20 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.IQuadTransformer;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
 /** Where the knife has to go on bread, in pixels of its model: dashed until it was there, a groove then. */
 final class BreadPaths {
     private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
-    /** The seam between bread and mould. */
+    /** The seam between bread and mould, on top of the higher of both. */
     private static final float MOULD_X0 = 4;
     private static final float MOULD_X1 = 12;
     private static final float MOULD_Z0 = 6;
     private static final float MOULD_Z1 = 10;
-    private static final float MOULD_RIM = 4.5F;
-    private static final float CAKE_RIM = 7.5F;
+    private static final float MOULD_RIM = 5;
+    private static final float CAKE_RIM = 9;
     private static final float STEP = 0.25F;
     /** How much higher the line of sight is a pixel nearer to the player, over a cake. */
     private static final float SIGHT_RISE = 2.1F;
@@ -345,7 +345,7 @@ final class BreadPaths {
     }
 
     private static void corner(PoseStack.Pose pose, VertexConsumer vertices, int light, int color, float x, float y, float z) {
-        vertices.vertex(pose.pose(), x, y, z).color(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, color >>> 24)
-                .uv(0.5F, 0.5F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(pose.normal(), 0, 1, 0).endVertex();
+        vertices.addVertex(pose.pose(), x, y, z).setColor(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, color >>> 24)
+                .setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
     }
 }

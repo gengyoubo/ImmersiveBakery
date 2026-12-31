@@ -1,11 +1,12 @@
 package github.com.gengyoubo.immersivebakery.cake;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.custom_cake.CustomCakeBlock;
-import com.renyigesai.bakeries.block.custom_cake.CustomCakeBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.util.measurer.CakePartMeasurer;
+import com.renyigesai.bakeries.common.blocks.custom_cake.CustomCakeBlock;
+import com.renyigesai.bakeries.common.blocks.custom_cake.CustomCakeBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.utils.measurer.CakePartMeasurer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,6 +16,19 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 final class CakeLogic implements StationLogic {
     CakeLogic(StationContext station) { }
+    /** Bakeries tells clients nothing about its cake parts. */
+    @Override
+    public void onOpen(StationContext station, Player player) {
+        CompoundTag parts = new CompoundTag();
+        for (var part : CakePartMeasurer.getAllParts()) {
+            for (ItemStack stack : part.getIngredient().getItems()) {
+                parts.putString(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), part.getType());
+            }
+        }
+        CompoundTag data = station.state().data();
+        data.put(CakeStation.PARTS, parts);
+        station.state().setData(data);
+    }
     @Override
     public void onCustomAction(StationContext station, Player player, String action, CompoundTag data) {
         if (!CakeStation.ADD.equals(action) || !player.mayBuild() || !player.level().mayInteract(player, station.pos())) return;

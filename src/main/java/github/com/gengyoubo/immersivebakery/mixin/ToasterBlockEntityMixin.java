@@ -1,7 +1,7 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.toaster.ToasterBlock;
-import com.renyigesai.bakeries.block.toaster.ToasterBlockEntity;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;

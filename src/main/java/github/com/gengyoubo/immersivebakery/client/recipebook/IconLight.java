@@ -1,10 +1,9 @@
 /*
  * Taken from Hands-On Delight (https://github.com/Pocky-l/handson-delight), Copyright (c) 2026 Pocky, MIT License:
- * see META-INF/licenses/hands-on-delight.txt. Unchanged.
+ * see META-INF/licenses/hands-on-delight.txt. Its 1.21.1 vertex calls.
  */
 package github.com.gengyoubo.immersivebakery.client.recipebook;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -32,14 +31,12 @@ final class IconLight implements VertexConsumer {
     private final VertexConsumer delegate;
     private final Matrix3f toIcon;
     private final Vector3f[] lights;
-    private final Vector3f lit;
     private final Vector3f face = new Vector3f();
 
-    private IconLight(VertexConsumer delegate, Matrix3f toIcon, Vector3f[] lights, Vector3f lit) {
+    private IconLight(VertexConsumer delegate, Matrix3f toIcon, Vector3f[] lights) {
         this.delegate = delegate;
         this.toIcon = toIcon;
         this.lights = lights;
-        this.lit = lit;
     }
 
     /**
@@ -49,9 +46,7 @@ final class IconLight implements VertexConsumer {
     static MultiBufferSource of(MultiBufferSource buffers, Matrix3f facing, boolean blockLight) {
         Matrix3f toIcon = new Matrix3f(facing).invert();
         Vector3f[] lights = blockLight ? BLOCK_LIGHTS : FLAT_LIGHTS;
-        // The level's lights turn with the camera on 1.20.1 (Lighting.setupLevel with the camera's turn), as the normals do.
-        Vector3f lit = RenderSystem.getInverseViewRotationMatrix().transformTranspose(new Vector3f(LIGHT_0));
-        return type -> new IconLight(buffers.getBuffer(type), toIcon, lights, lit);
+        return type -> new IconLight(buffers.getBuffer(type), toIcon, lights);
     }
 
     private static Vector3f[] lights(Matrix4f turn) {
@@ -70,61 +65,49 @@ final class IconLight implements VertexConsumer {
     }
 
     @Override
-    public void vertex(float x, float y, float z, float red, float green, float blue, float alpha, float u, float v, int overlay, int light,
+    public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light,
             float normalX, float normalY, float normalZ) {
         float shade = shade(normalX, normalY, normalZ);
-        delegate.vertex(x, y, z, red * shade, green * shade, blue * shade, alpha, u, v, overlay, light, lit.x(), lit.y(), lit.z());
+        int red = Math.round((color >> 16 & 0xFF) * shade);
+        int green = Math.round((color >> 8 & 0xFF) * shade);
+        int blue = Math.round((color & 0xFF) * shade);
+        delegate.addVertex(x, y, z, color & 0xFF000000 | red << 16 | green << 8 | blue, u, v, overlay, light, LIGHT_0.x(), LIGHT_0.y(), LIGHT_0.z());
     }
 
     @Override
-    public VertexConsumer vertex(double x, double y, double z) {
-        delegate.vertex(x, y, z);
+    public VertexConsumer addVertex(float x, float y, float z) {
+        delegate.addVertex(x, y, z);
         return this;
     }
 
     @Override
-    public VertexConsumer color(int red, int green, int blue, int alpha) {
+    public VertexConsumer setColor(int red, int green, int blue, int alpha) {
         // Built piece by piece, the colour comes before the normal: such a vertex keeps its colour and is fully lit.
-        delegate.color(red, green, blue, alpha);
+        delegate.setColor(red, green, blue, alpha);
         return this;
     }
 
     @Override
-    public VertexConsumer uv(float u, float v) {
-        delegate.uv(u, v);
+    public VertexConsumer setUv(float u, float v) {
+        delegate.setUv(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer overlayCoords(int u, int v) {
-        delegate.overlayCoords(u, v);
+    public VertexConsumer setUv1(int u, int v) {
+        delegate.setUv1(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer uv2(int u, int v) {
-        delegate.uv2(u, v);
+    public VertexConsumer setUv2(int u, int v) {
+        delegate.setUv2(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer normal(float x, float y, float z) {
-        delegate.normal(lit.x(), lit.y(), lit.z());
+    public VertexConsumer setNormal(float x, float y, float z) {
+        delegate.setNormal(LIGHT_0.x(), LIGHT_0.y(), LIGHT_0.z());
         return this;
-    }
-
-    @Override
-    public void endVertex() {
-        delegate.endVertex();
-    }
-
-    @Override
-    public void defaultColor(int red, int green, int blue, int alpha) {
-        delegate.defaultColor(red, green, blue, alpha);
-    }
-
-    @Override
-    public void unsetDefaultColor() {
-        delegate.unsetDefaultColor();
     }
 }

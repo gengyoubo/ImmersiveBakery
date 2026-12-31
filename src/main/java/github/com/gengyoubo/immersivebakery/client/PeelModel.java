@@ -1,5 +1,6 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.kiln.Peel;
@@ -11,16 +12,17 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** The peel's own model, which hands over to {@link PeelRenderer} while something lies on the peel. */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 final class PeelModel extends BakedModelWrapper<BakedModel> {
-    private static final ModelResourceLocation LOCATION = new ModelResourceLocation("bakeries", "stone_kiln_shovel", "inventory");
+    private static final ModelResourceLocation LOCATION = ModelResourceLocation.inventory(
+            ResourceLocation.fromNamespaceAndPath("bakeries", "stone_kiln_shovel"));
     private final ItemOverrides overrides;
 
     private PeelModel(BakedModel empty) {

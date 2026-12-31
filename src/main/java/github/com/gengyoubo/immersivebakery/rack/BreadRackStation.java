@@ -4,7 +4,7 @@ import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.resources.ResourceLocation;
 

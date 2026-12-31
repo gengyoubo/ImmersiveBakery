@@ -4,8 +4,8 @@ import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
-import com.renyigesai.bakeries.block.MilkTankBlock;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.blocks.MilkTankBlock;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.tank.Tank;
 import github.com.gengyoubo.immersivebakery.tank.TankContents;
@@ -23,12 +23,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TankClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.fermentation_tank.";
     private static final float CAPTION_SECONDS = 4;
@@ -122,7 +122,7 @@ public final class TankClient implements StationBehavior {
     @Override
     public void onEffect(StationView view, ResourceLocation effect, String node, CompoundTag data) {
         if (TankStation.EFFECT_ADDED.equals(effect)) {
-            added.add(ItemStack.of(data.getCompound(TankStation.ITEM)));
+            added.add(ItemStack.parseOptional(view.level().registryAccess(), data.getCompound(TankStation.ITEM)));
         }
     }
 

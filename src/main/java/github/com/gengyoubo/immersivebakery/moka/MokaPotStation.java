@@ -5,9 +5,9 @@ import com.pockyl.diegesis.api.state.ControlSpec;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.block.moka_pot.MokaPotBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.blocks.moka_pot.MokaPotBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -19,14 +19,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
 public final class MokaPotStation {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveBakery.MOD_ID, "moka_pot");
-    public static final TagKey<Item> COFFEE_GROUNDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "coffee_grounds"));
+    public static final TagKey<Item> COFFEE_GROUNDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "coffee_grounds"));
     public static final String GROUNDS = "grounds";
     public static final String PROGRESS = "progress";
     public static final String HEATED = "heated";

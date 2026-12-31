@@ -4,21 +4,21 @@ import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
-import com.renyigesai.bakeries.block.toaster.ToasterBlock;
-import com.renyigesai.bakeries.block.toaster.ToasterBlock.State;
-import com.renyigesai.bakeries.block.toaster.ToasterBlockEntity;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock.State;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlockEntity;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.toaster.ToasterStation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ToasterClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.toaster.";
     private final BakingTimer timer = new BakingTimer();

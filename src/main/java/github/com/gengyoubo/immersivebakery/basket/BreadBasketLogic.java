@@ -5,7 +5,7 @@ import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.bread_basket.BreadBasketBlockEntity;
+import com.renyigesai.bakeries.common.blocks.bread_basket.BreadBasketBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;

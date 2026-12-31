@@ -1,5 +1,6 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.DiegesisSounds;
 import com.pockyl.diegesis.api.client.NodeView;
@@ -9,8 +10,8 @@ import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.StationState;
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
-import com.renyigesai.bakeries.recipe.BlenderRecipe;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.recipe.BlenderRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.blender.BlenderLiquids;
 import github.com.gengyoubo.immersivebakery.blender.BlenderRecipes;
@@ -33,14 +34,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Vector3f;
 
 /** What lies and turns in the bowl, for whoever works at the blender and everybody near. */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class BlenderClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.blender.";
     private static final String BOOK = "book_open";
@@ -217,7 +218,7 @@ public final class BlenderClient implements StationBehavior {
         if (BlenderStation.EFFECT_SCOOPED.equals(effect)) {
             view.playSound(DiegesisSounds.SLOSH, "batter", 0.6F, 1);
         } else if (BlenderStation.EFFECT_POURED.equals(effect)) {
-            pours.add(new Pour(ItemStack.of(data.getCompound(BlenderStation.POURED)), data.getInt(BlenderStation.BOTTLES)));
+            pours.add(new Pour(ItemStack.parseOptional(view.level().registryAccess(), data.getCompound(BlenderStation.POURED)), data.getInt(BlenderStation.BOTTLES)));
         }
     }
 
@@ -307,7 +308,8 @@ public final class BlenderClient implements StationBehavior {
             }
         }
 
-        recipe = BlenderRecipes.find(view.level(), List.of(items));
+        RecipeHolder<BlenderRecipe> found = BlenderRecipes.find(view.level(), List.of(items));
+        recipe = found == null ? null : found.value();
         if (recipe != null) {
             timer.setIcon(view, recipe.getResultItem(null).getItem());
         }
@@ -428,7 +430,7 @@ public final class BlenderClient implements StationBehavior {
         for (Pour pour : pours) {
             boolean flowed = first && pourTime > POUR_FROM + POUR_FALL;
             first = false;
-            if (!flowed && ItemStack.isSameItemSameTags(BlenderLiquids.store(pour.full()), stored)) {
+            if (!flowed && ItemStack.isSameItemSameComponents(BlenderLiquids.store(pour.full()), stored)) {
                 bottles += pour.bottles();
             }
         }

@@ -1,6 +1,6 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.bread_rack.BreadRackBlockEntity;
+import com.renyigesai.bakeries.common.blocks.bread_rack.BreadRackBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;

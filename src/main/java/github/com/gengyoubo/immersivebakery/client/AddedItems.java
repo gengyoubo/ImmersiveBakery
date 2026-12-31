@@ -96,7 +96,7 @@ final class AddedItems {
             boolean arrived = first && time > (isVessel.test(stack) ? STREAM_FROM + STREAM_FALL : DROPPED) * SECONDS;
             first = false;
             for (int i = left.size() - 1; i >= 0 && !arrived; i--) {
-                if (ItemStack.isSameItemSameTags(left.get(i), stack)) {
+                if (ItemStack.isSameItemSameComponents(left.get(i), stack)) {
                     left.remove(i);
                     break;
                 }

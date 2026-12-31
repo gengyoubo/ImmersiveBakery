@@ -3,7 +3,7 @@ package github.com.gengyoubo.immersivebakery.client;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.client.book.BookPage;
 import com.pockyl.diegesis.api.client.book.BookSource;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.tank.Tank;
 import github.com.gengyoubo.immersivebakery.tank.TankContents;
 import github.com.gengyoubo.immersivebakery.tank.TankRecipe;

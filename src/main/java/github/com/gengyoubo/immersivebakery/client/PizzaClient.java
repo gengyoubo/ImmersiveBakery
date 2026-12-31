@@ -8,9 +8,9 @@ import com.pockyl.diegesis.api.client.NodeView;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
-import com.renyigesai.bakeries.block.pizza.PizzaFlatbreadBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesItems;
-import com.renyigesai.bakeries.item.StoneKilnShovelItem;
+import com.renyigesai.bakeries.common.blocks.pizza.PizzaFlatbreadBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
+import com.renyigesai.bakeries.common.items.StoneKilnShovelItem;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.pizza.PizzaStation;
 import java.util.ArrayList;
@@ -29,14 +29,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Vector3f;
 
 /** The flatbread: a tomato spread into sauce where the hand goes, toppings, and a cheese grated over it by going to and fro. */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class PizzaClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.pizza.";
     private static final ResourceLocation SAUCE = ResourceLocation.fromNamespaceAndPath("bakeries", "block/tomato_sauce");
@@ -290,8 +290,8 @@ public final class PizzaClient implements StationBehavior {
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer vertices, int light, float x, float y, float z, float u, float v) {
-        vertices.vertex(pose.pose(), x, y, z).color(1F, 1F, 1F, 1F).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
-                .normal(pose.normal(), 0, 1, 0).endVertex();
+        vertices.addVertex(pose.pose(), x, y, z).setColor(1F, 1F, 1F, 1F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                .setNormal(pose, 0, 1, 0);
     }
 
     private void tell(StationView view, boolean tomato, boolean cheese) {

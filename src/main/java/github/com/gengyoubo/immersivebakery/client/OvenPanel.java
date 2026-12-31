@@ -53,8 +53,8 @@ final class OvenPanel {
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer vertices, float x, float y, float z, int u, int v) {
-        vertices.vertex(pose.pose(), -x, -y, z).color(255, 255, 255, 255).uv(u / TEXTURE_SIZE, v / TEXTURE_SIZE)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
-                .normal(pose.normal(), 0, 0, -1).endVertex();
+        vertices.addVertex(pose.pose(), -x, -y, z).setColor(255, 255, 255, 255).setUv(u / TEXTURE_SIZE, v / TEXTURE_SIZE)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
+                .setNormal(pose, 0, 0, -1);
     }
 }

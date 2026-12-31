@@ -1,6 +1,7 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlockEntity;
+import net.minecraft.core.HolderLookup;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlockEntity;
 import github.com.gengyoubo.immersivebakery.tank.Tank;
 import github.com.gengyoubo.immersivebakery.tank.TankContent;
 import github.com.gengyoubo.immersivebakery.tank.TankContents;
@@ -25,8 +26,8 @@ abstract class PowderTankBlockEntityMixin {
 
     @Shadow @Final public PowderTankBlockEntity.Tank[] tanks;
 
-    @Inject(method = {"saveAdditional", "m_183515_"}, at = @At("TAIL"))
-    private void immersiveBakery$saveContents(CompoundTag tag, CallbackInfo ci) {
+    @Inject(method = "saveAdditional", at = @At("TAIL"))
+    private void immersiveBakery$saveContents(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
         ListTag contents = new ListTag();
         for (PowderTankBlockEntity.Tank tank : tanks) {
             BlockState content = ((TankContent) tank).immersiveBakery$content();
@@ -35,8 +36,8 @@ abstract class PowderTankBlockEntityMixin {
         tag.put(immersiveBakery$CONTENTS, contents);
     }
 
-    @Inject(method = {"load", "m_142466_"}, at = @At("TAIL"))
-    private void immersiveBakery$loadContents(CompoundTag tag, CallbackInfo ci) {
+    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void immersiveBakery$loadContents(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
         ListTag contents = tag.getList(immersiveBakery$CONTENTS, Tag.TAG_COMPOUND);
         for (int slot = 0; slot < tanks.length; slot++) {
             // Air when there is none.

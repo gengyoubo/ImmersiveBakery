@@ -20,8 +20,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.IQuadTransformer;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
 /**
@@ -273,9 +273,9 @@ final class CakeBoxPainter {
         });
         for (int i = 0; i < 4; i++) {
             Vector3f place = face.places[i];
-            vertices.vertex(pose.last().pose(), place.x + over * face.side.getStepX(), place.y + over * face.side.getStepY(), place.z + over * face.side.getStepZ())
-                    .color(shade, shade, shade, 255).uv(face.us[i], face.vs[i]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
-                    .normal(pose.last().normal(), 0, 1, 0).endVertex();
+            vertices.addVertex(pose.last().pose(), place.x + over * face.side.getStepX(), place.y + over * face.side.getStepY(), place.z + over * face.side.getStepZ())
+                    .setColor(shade, shade, shade, 255).setUv(face.us[i], face.vs[i]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                    .setNormal(pose.last(), 0, 1, 0);
         }
     }
 }

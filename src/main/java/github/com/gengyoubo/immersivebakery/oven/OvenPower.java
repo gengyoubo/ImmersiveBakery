@@ -1,7 +1,7 @@
 package github.com.gengyoubo.immersivebakery.oven;
 
-import com.renyigesai.bakeries.block.oven.OvenBlock;
-import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlock;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 
 public final class OvenPower {

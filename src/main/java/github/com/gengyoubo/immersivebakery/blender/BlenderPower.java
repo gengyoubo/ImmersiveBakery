@@ -1,8 +1,9 @@
 package github.com.gengyoubo.immersivebakery.blender;
 
-import com.renyigesai.bakeries.block.blender.BlenderBlock;
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
-import com.renyigesai.bakeries.recipe.BlenderRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlock;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.recipe.BlenderRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,7 @@ public final class BlenderPower {
     }
 
     static void useManualPower(BlenderBlockEntity blender) {
-        BlenderRecipe recipe = BlenderRecipes.find(blender);
+        RecipeHolder<BlenderRecipe> recipe = BlenderRecipes.find(blender);
         if (!isManual(blender)) {
             blender.getPersistentData().putString(RECIPE, idOf(recipe));
             setPowered(blender, recipe != null && blender.cookingTotalTime > 0);
@@ -41,7 +42,7 @@ public final class BlenderPower {
             setPowered(blender, false);
             return;
         }
-        BlenderRecipe recipe = BlenderRecipes.find(blender);
+        RecipeHolder<BlenderRecipe> recipe = BlenderRecipes.find(blender);
         forgetOtherRecipe(blender, recipe);
         if (recipe != null && hasRoom(blender, recipe) && !awaitsContainer(blender, recipe)) {
             setPowered(blender, true);
@@ -56,7 +57,7 @@ public final class BlenderPower {
         if (!isPowered(blender)) {
             return false;
         }
-        BlenderRecipe recipe = BlenderRecipes.find(blender);
+        RecipeHolder<BlenderRecipe> recipe = BlenderRecipes.find(blender);
         forgetOtherRecipe(blender, recipe);
         if (recipe != null && awaitsContainer(blender, recipe)) {
             setPowered(blender, false);
@@ -67,7 +68,7 @@ public final class BlenderPower {
 
     public static void stopAfterBatch(BlenderBlockEntity blender) {
         if (isPowered(blender)) {
-            BlenderRecipe recipe = BlenderRecipes.find(blender);
+            RecipeHolder<BlenderRecipe> recipe = BlenderRecipes.find(blender);
             if (recipe == null || !hasRoom(blender, recipe)) {
                 setPowered(blender, false);
             }
@@ -83,16 +84,16 @@ public final class BlenderPower {
         if (blender.cookingTotalTime < BlenderStation.MIX_TICKS) {
             return false;
         }
-        BlenderRecipe recipe = BlenderRecipes.find(blender);
+        RecipeHolder<BlenderRecipe> recipe = BlenderRecipes.find(blender);
         return recipe != null && awaitsContainer(blender, recipe);
     }
 
     /** Fills one {@code container} with the mixed batter through Bakeries' crafting; empty if that is not possible. */
     static ItemStack scoop(BlenderBlockEntity blender, ItemStack container) {
-        BlenderRecipe recipe = BlenderRecipes.find(blender);
+        RecipeHolder<BlenderRecipe> recipe = BlenderRecipes.find(blender);
         forgetOtherRecipe(blender, recipe);
         if (container.isEmpty() || recipe == null || isPowered(blender) || !awaitsContainer(blender, recipe)
-                || !recipe.getContainer().is(container.getItem())) {
+                || !recipe.value().getContainer().is(container.getItem())) {
             return ItemStack.EMPTY;
         }
         var inventory = blender.getInventory();
@@ -100,10 +101,8 @@ public final class BlenderPower {
         ItemStack waiting = inventory.getStackInSlot(BlenderStation.OUTPUT_SLOT);
         inventory.setStackInSlot(BlenderStation.CONTAINER_SLOT, container.copyWithCount(1));
         inventory.setStackInSlot(BlenderStation.OUTPUT_SLOT, ItemStack.EMPTY);
-        ItemStack filled = ItemStack.EMPTY;
-        if (((BlenderCrafting) blender).immersiveBakery$craft()) {
-            filled = inventory.getStackInSlot(BlenderStation.OUTPUT_SLOT);
-        }
+        ((BlenderCrafting) blender).immersiveBakery$craft();
+        ItemStack filled = inventory.getStackInSlot(BlenderStation.OUTPUT_SLOT);
         inventory.setStackInSlot(BlenderStation.CONTAINER_SLOT, placed);
         inventory.setStackInSlot(BlenderStation.OUTPUT_SLOT, waiting);
         sync(blender);
@@ -116,21 +115,21 @@ public final class BlenderPower {
         blender.getLevel().sendBlockUpdated(blender.getBlockPos(), state, state, 3);
     }
 
-    private static boolean awaitsContainer(BlenderBlockEntity blender, BlenderRecipe recipe) {
-        ItemStack container = recipe.getContainer();
+    private static boolean awaitsContainer(BlenderBlockEntity blender, RecipeHolder<BlenderRecipe> recipe) {
+        ItemStack container = recipe.value().getContainer();
         return blender.cookingTotalTime >= BlenderStation.MIX_TICKS && !container.isEmpty()
                 && !container.is(blender.getInventory().getStackInSlot(BlenderStation.CONTAINER_SLOT).getItem());
     }
 
-    private static boolean hasRoom(BlenderBlockEntity blender, BlenderRecipe recipe) {
-        ItemStack result = recipe.getResultItem(null);
+    private static boolean hasRoom(BlenderBlockEntity blender, RecipeHolder<BlenderRecipe> recipe) {
+        ItemStack result = recipe.value().getResultItem(null);
         ItemStack waiting = blender.getInventory().getStackInSlot(BlenderStation.OUTPUT_SLOT);
         return waiting.isEmpty() || result.is(waiting.getItem())
                 && waiting.getCount() + result.getCount() <= waiting.getMaxStackSize();
     }
 
     /** Bakeries keeps the mixing time when the ingredients are exchanged for those of another recipe. */
-    private static void forgetOtherRecipe(BlenderBlockEntity blender, @Nullable BlenderRecipe recipe) {
+    private static void forgetOtherRecipe(BlenderBlockEntity blender, @Nullable RecipeHolder<BlenderRecipe> recipe) {
         String id = idOf(recipe);
         if (!blender.getPersistentData().getString(RECIPE).equals(id)) {
             blender.getPersistentData().putString(RECIPE, id);
@@ -139,8 +138,8 @@ public final class BlenderPower {
         }
     }
 
-    private static String idOf(@Nullable BlenderRecipe recipe) {
-        return recipe == null ? "" : recipe.getId().toString();
+    private static String idOf(@Nullable RecipeHolder<BlenderRecipe> recipe) {
+        return recipe == null ? "" : recipe.id().toString();
     }
 
     private static void setPowered(BlenderBlockEntity blender, boolean powered) {

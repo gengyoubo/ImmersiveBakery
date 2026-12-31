@@ -1,7 +1,7 @@
 package github.com.gengyoubo.immersivebakery.kiln;
 
-import com.renyigesai.bakeries.item.StoneKilnShovelItem;
-import com.renyigesai.bakeries.recipe.StoneKilnRecipe;
+import com.renyigesai.bakeries.common.items.StoneKilnShovelItem;
+import com.renyigesai.bakeries.common.recipe.StoneKilnRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,13 +12,13 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.ItemStackedOnOtherEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Bakeries' oven peel carries one item in its data; here it is loaded and unloaded by hand, too. */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
 public final class Peel {
     private Peel() {
     }
@@ -27,9 +27,9 @@ public final class Peel {
         return stack.getItem() instanceof StoneKilnShovelItem;
     }
 
-    /** What a peel carries. Bakeries' own getters add an empty tag to every peel they look at. */
+    /** What a peel carries. */
     public static ItemStack load(ItemStack peel) {
-        return isPeel(peel) && peel.hasTag() ? ((StoneKilnShovelItem) peel.getItem()).getInventoryStack(peel) : ItemStack.EMPTY;
+        return isPeel(peel) ? ((StoneKilnShovelItem) peel.getItem()).getInventoryStack(peel) : ItemStack.EMPTY;
     }
 
     public static void setLoad(ItemStack peel, ItemStack load) {
@@ -38,8 +38,6 @@ public final class Peel {
             item.removeItem(peel);
             if (!load.isEmpty()) {
                 item.addItem(peel, load.copyWithCount(1));
-            } else if (peel.hasTag()) {
-                peel.removeTagKey("Inventory");
             }
         }
     }
@@ -51,8 +49,8 @@ public final class Peel {
         }
         var recipes = level.getRecipeManager();
         // Bakeries' StoneKilnRecipe.matches only runs on the server, but its ingredients are synced.
-        return recipes.getAllRecipesFor(StoneKilnRecipe.Type.INSTANCE).stream().anyMatch(recipe -> recipe.getIngredients().get(0).test(stack))
-                || recipes.getAllRecipesFor(RecipeType.SMOKING).stream().anyMatch(recipe -> recipe.getIngredients().get(0).test(stack));
+        return recipes.getAllRecipesFor(StoneKilnRecipe.Type.INSTANCE).stream().anyMatch(recipe -> recipe.value().getIngredients().get(0).test(stack))
+                || recipes.getAllRecipesFor(RecipeType.SMOKING).stream().anyMatch(recipe -> recipe.value().getIngredients().get(0).test(stack));
     }
 
     /** With the peel in one hand and dough in the other, a use loads the peel. */
@@ -101,7 +99,7 @@ public final class Peel {
             setLoad(peel, taken);
             return !taken.isEmpty();
         }
-        if (!inSlot.isEmpty() && !ItemStack.isSameItemSameTags(inSlot, load) || !event.getSlot().safeInsert(load.copy()).isEmpty()) {
+        if (!inSlot.isEmpty() && !ItemStack.isSameItemSameComponents(inSlot, load) || !event.getSlot().safeInsert(load.copy()).isEmpty()) {
             return false;
         }
         setLoad(peel, ItemStack.EMPTY);

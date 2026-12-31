@@ -6,8 +6,8 @@ import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.state.StationState;
-import com.renyigesai.bakeries.block.moka_pot.MokaPotBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.blocks.moka_pot.MokaPotBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.moka.MokaPotStation;
 import java.util.Map;
@@ -18,12 +18,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class MokaPotClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.moka_pot.";
     private static final int RIGHT_BUTTON = 1;
@@ -51,7 +51,7 @@ public final class MokaPotClient implements StationBehavior {
 
     /** The lid is open while someone is at the pot and it waits for coffee grounds. */
     public static float lidOpen(MokaPotBlockEntity pot) {
-        boolean open = !pot.getFill() && pot.isInventoryFull() && DiegesisClient.station(pot.getBlockPos())
+        boolean open = !pot.getFill() && pot.isEmpty() && DiegesisClient.station(pot.getBlockPos())
                 .filter(view -> view.type().id().equals(MokaPotStation.ID) && view.isInUse()).isPresent();
         Lid before = LIDS.get(pot);
         if (!open && before == null) {
@@ -121,7 +121,7 @@ public final class MokaPotClient implements StationBehavior {
         boolean filled = isFilled(view);
         boolean heated = view.state().getControl(MokaPotStation.HEATED) > 0;
         float progress = view.state().getControl(MokaPotStation.PROGRESS);
-        boolean brewing = !filled && view.level().getBlockEntity(view.pos()) instanceof MokaPotBlockEntity pot && !pot.isInventoryFull();
+        boolean brewing = !filled && view.level().getBlockEntity(view.pos()) instanceof MokaPotBlockEntity pot && !pot.isEmpty();
         timer.update(view, filled || brewing || progress > 0, filled ? 0 : 1 - progress);
         view.node("mouth").ifPresent(node -> node.setEnabled(!filled));
         view.node("grounds").ifPresent(node -> node.setEnabled(false));

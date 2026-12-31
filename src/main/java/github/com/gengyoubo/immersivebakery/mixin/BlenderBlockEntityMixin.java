@@ -1,8 +1,9 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.pockyl.diegesis.api.Diegesis;
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
-import com.renyigesai.bakeries.recipe.BlenderRecipe;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.recipe.BlenderRecipe;
 import github.com.gengyoubo.immersivebakery.blender.BlenderCrafting;
 import github.com.gengyoubo.immersivebakery.blender.BlenderLiquids;
 import github.com.gengyoubo.immersivebakery.blender.BlenderPower;
@@ -19,23 +20,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = BlenderBlockEntity.class, remap = false)
 abstract class BlenderBlockEntityMixin implements BlenderCrafting {
     @Shadow
-    private boolean craftItem() {
+    private void craftItem() {
         throw new AssertionError();
     }
 
     @Shadow
-    private boolean isContainer(BlenderRecipe recipe) {
+    private boolean isContainer(RecipeHolder<BlenderRecipe> recipe) {
         throw new AssertionError();
     }
 
     @Override
-    public boolean immersiveBakery$craft() {
-        return craftItem();
+    public void immersiveBakery$craft() {
+        craftItem();
     }
 
     @Inject(method = "craftTick", at = @At("HEAD"), cancellable = true)
@@ -53,8 +53,8 @@ abstract class BlenderBlockEntityMixin implements BlenderCrafting {
     }
 
     @Redirect(method = "craftItem", at = @At(value = "INVOKE", target =
-            "Lcom/renyigesai/bakeries/block/blender/BlenderBlockEntity;isContainer(Lcom/renyigesai/bakeries/recipe/BlenderRecipe;)Z"))
-    private boolean immersiveBakery$mixBeforeFilling(BlenderBlockEntity blender, BlenderRecipe recipe) {
+            "Lcom/renyigesai/bakeries/common/blocks/blander/BlenderBlockEntity;isContainer(Lnet/minecraft/world/item/crafting/RecipeHolder;)Z"))
+    private boolean immersiveBakery$mixBeforeFilling(BlenderBlockEntity blender, RecipeHolder<BlenderRecipe> recipe) {
         return isContainer(recipe) || BlenderPower.mixesWithoutContainer(blender);
     }
 
@@ -64,11 +64,11 @@ abstract class BlenderBlockEntityMixin implements BlenderCrafting {
         return stack.hasCraftingRemainingItem() && !BlenderLiquids.isStored(stack);
     }
 
-    @Inject(method = "craftItem", at = @At("RETURN"))
-    private void immersiveBakery$useWater(CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValue()) {
-            BlenderLiquids.useWater((BlenderBlockEntity) (Object) this);
-        }
+    // Only a finished batch gets there.
+    @Inject(method = "craftItem", at = @At(value = "INVOKE",
+            target = "Lcom/renyigesai/bakeries/common/blocks/blander/BlenderBlockEntity;setChanged()V"))
+    private void immersiveBakery$useWater(CallbackInfo ci) {
+        BlenderLiquids.useWater((BlenderBlockEntity) (Object) this);
     }
 
     // Only what lies in the bowl flies about, not the bottles and buckets that liquids came in.

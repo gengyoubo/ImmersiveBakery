@@ -1,10 +1,11 @@
 package github.com.gengyoubo.immersivebakery.toaster;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.pockyl.diegesis.api.Diegesis;
-import com.renyigesai.bakeries.block.toaster.ToasterBlock;
-import com.renyigesai.bakeries.block.toaster.ToasterBlock.State;
-import com.renyigesai.bakeries.block.toaster.ToasterBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock.State;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
@@ -13,13 +14,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
 public final class ToasterStation {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveBakery.MOD_ID, "toaster");
     public static final String SLOT_0 = "slot_0";
@@ -44,7 +45,7 @@ public final class ToasterStation {
     }
 
     public static Optional<CampfireCookingRecipe> findRecipe(ToasterBlockEntity toaster, ItemStack input) {
-        return input.is(TOASTABLE_BREAD) ? toaster.getSmokerRecipe(input) : Optional.empty();
+        return input.is(TOASTABLE_BREAD) ? toaster.getSmokerRecipe(input).map(RecipeHolder::value) : Optional.empty();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -55,7 +56,7 @@ public final class ToasterStation {
         ItemStack held = event.getItemStack();
         if (toaster.getBlockState().getValue(ToasterBlock.STATE) == State.LIT
                 || (!held.isEmpty() && !held.is(TOASTABLE_BREAD) && toaster.getSmokerRecipe(held).isPresent())) {
-            event.setUseBlock(Event.Result.DENY);
+            event.setUseBlock(TriState.FALSE);
         }
     }
 }

@@ -5,7 +5,7 @@ import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.moka_pot.MokaPotBlockEntity;
+import com.renyigesai.bakeries.common.blocks.moka_pot.MokaPotBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,8 +33,7 @@ final class MokaPotLogic implements StationLogic {
 
     @Override
     public boolean mayPlace(StationContext station, Player player, SlotRef slot, ItemStack stack) {
-        // Despite its name, isInventoryFull tells that the pot is empty.
-        return isPresent(station) && !pot.getFill() && pot.isInventoryFull();
+        return isPresent(station) && !pot.getFill() && pot.isEmpty();
     }
 
     /** As in Bakeries, coffee that went into the pot stays there. */

@@ -6,7 +6,7 @@ package github.com.gengyoubo.immersivebakery.client.recipebook;
 
 import com.mojang.logging.LogUtils;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 import java.io.IOException;

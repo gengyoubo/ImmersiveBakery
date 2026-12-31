@@ -1,8 +1,8 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.renyigesai.bakeries.block.bread_rack.BreadRackBlockEntity;
-import com.renyigesai.bakeries.client.render.block.BreadRackRender;
+import com.renyigesai.bakeries.common.blocks.bread_rack.BreadRackBlockEntity;
+import com.renyigesai.bakeries.common.client.render.block.BreadRackRender;
 import github.com.gengyoubo.immersivebakery.client.WorkBlockItemRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemStack;

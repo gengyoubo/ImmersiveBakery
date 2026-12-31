@@ -1,9 +1,9 @@
 package github.com.gengyoubo.immersivebakery.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.renyigesai.bakeries.block.pizza.CustomPizzaBlock;
-import com.renyigesai.bakeries.block.pizza.CustomPizzaBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.blocks.pizza.CustomPizzaBlock;
+import com.renyigesai.bakeries.common.blocks.pizza.CustomPizzaBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,13 +12,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Bakeries has no renderer for a baked pizza made by the player: its toppings on what is left of it. */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CustomPizzaRenderer implements BlockEntityRenderer<CustomPizzaBlockEntity> {
     /** What is left after each slice eaten, in pixels of the model as it faces south: boxes of {from x, from z, to x, to z}. */
     private static final float[][][] LEFT = {
@@ -29,7 +29,7 @@ public final class CustomPizzaRenderer implements BlockEntityRenderer<CustomPizz
 
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(BakeriesBlocks.CUSTOM_PIZZA_ENTITY.get(), context -> new CustomPizzaRenderer());
+        event.registerBlockEntityRenderer(BakeriesBlocks.Entities.CUSTOM_PIZZA_ENTITY.get(), context -> new CustomPizzaRenderer());
     }
 
     @Override

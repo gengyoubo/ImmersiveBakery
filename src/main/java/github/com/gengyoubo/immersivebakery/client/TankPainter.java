@@ -3,9 +3,9 @@ package github.com.gengyoubo.immersivebakery.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.pockyl.diegesis.api.client.StationView;
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlockEntity;
-import com.renyigesai.bakeries.util.PowderRegistry;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlockEntity;
+import com.renyigesai.bakeries.common.utils.PowderRegistry;
 import github.com.gengyoubo.immersivebakery.tank.Tank;
 import github.com.gengyoubo.immersivebakery.tank.TankContents;
 import java.util.List;
@@ -21,9 +21,9 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.BakedModelWrapper;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.IQuadTransformer;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
 /** A tank's own block model, lit as the block, with its lid drawn apart. */

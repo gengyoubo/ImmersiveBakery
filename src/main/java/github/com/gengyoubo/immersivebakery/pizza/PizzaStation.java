@@ -1,13 +1,14 @@
 package github.com.gengyoubo.immersivebakery.pizza;
 
+import net.minecraft.core.component.DataComponents;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.ControlSpec;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.block.pizza.PizzaFlatbreadBlock;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.item.StoneKilnShovelItem;
+import com.renyigesai.bakeries.common.blocks.pizza.PizzaFlatbreadBlock;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.items.StoneKilnShovelItem;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -22,8 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class PizzaStation {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveBakery.MOD_ID, "pizza");
-    public static final TagKey<Item> TOMATO = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "crops/tomato"));
-    public static final TagKey<Item> CHEESE = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "cheese"));
+    public static final TagKey<Item> TOMATO = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "crops/tomato"));
+    public static final TagKey<Item> CHEESE = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "cheese"));
     public static final TagKey<Item> NOT_ON_PIZZA = ItemTags.create(ResourceLocation.fromNamespaceAndPath("bakeries", "not_pizza_ingredients"));
     /** What is on the cursor goes on: the tomato, a topping, the cheese to grate, or the peel takes the pizza. */
     public static final String ACTION_PUT = "put";
@@ -66,6 +67,6 @@ public final class PizzaStation {
 
     /** As Bakeries takes toppings. */
     public static boolean isTopping(ItemStack stack) {
-        return stack.getItem().isEdible() && !stack.is(NOT_ON_PIZZA) && !stack.is(CHEESE);
+        return stack.has(DataComponents.FOOD) && !stack.is(NOT_ON_PIZZA) && !stack.is(CHEESE);
     }
 }

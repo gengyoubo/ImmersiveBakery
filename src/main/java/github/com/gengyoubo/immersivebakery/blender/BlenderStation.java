@@ -5,18 +5,18 @@ import com.pockyl.diegesis.api.state.ControlSpec;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
 public final class BlenderStation {
     public static final ResourceLocation ID = id("blender");
     public static final ResourceLocation EFFECT_SCOOPED = id("scooped");
@@ -74,7 +74,7 @@ public final class BlenderStation {
     public static void restrictNativeMenu(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof BlenderBlockEntity blender
                 && !BlenderPower.allowsNativeMenu(blender)) {
-            event.setUseBlock(Event.Result.DENY);
+            event.setUseBlock(TriState.FALSE);
             if (BlenderLiquids.hasStored(blender)) {
                 event.getEntity().displayClientMessage(Component.translatable("immersive_bakery.blender.holds_liquid"), true);
             }

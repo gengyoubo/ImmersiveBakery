@@ -79,20 +79,13 @@ final class StationNumberInput implements StationBehavior, ScreenOverlay {
         input.setFilter(text -> text.chars().allMatch(character -> character >= '0' && character <= '9'));
         input.setValue(Integer.toString(current(view)));
         input.setFocused(true);
-        input.moveCursorToEnd();
+        input.moveCursorToEnd(false);
         input.setHighlightPos(0);
         input.setResponder(text -> invalid = false);
         field = input;
         editing = view;
         view.showOverlay(this);
         return true;
-    }
-
-    @Override
-    public void tick(StationView view) {
-        if (field != null) {
-            field.tick();
-        }
     }
 
     @Override

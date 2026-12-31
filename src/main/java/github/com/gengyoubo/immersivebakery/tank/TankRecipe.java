@@ -1,7 +1,9 @@
 package github.com.gengyoubo.immersivebakery.tank;
 
-import com.renyigesai.bakeries.block.MilkTankBlock;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.minecraft.world.item.alchemy.PotionContents;
+import com.renyigesai.bakeries.common.blocks.MilkTankBlock;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,11 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.StrictNBTIngredient;
 
 /** What Bakeries' tank makes, which is written in its blocks and not in recipe files. Ingredients go in in this order. */
 public enum TankRecipe {
@@ -26,7 +26,7 @@ public enum TankRecipe {
         @Override
         public List<Ingredient> ingredients() {
             Ingredient flour = Ingredient.of(TankContents.FLOUR);
-            return List.of(flour, flour, flour, StrictNBTIngredient.of(water()));
+            return List.of(flour, flour, flour, DataComponentIngredient.of(true, water()));
         }
 
         @Override
@@ -169,6 +169,6 @@ public enum TankRecipe {
     }
 
     private static ItemStack water() {
-        return PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+        return PotionContents.createItemStack(Items.POTION, Potions.WATER);
     }
 }

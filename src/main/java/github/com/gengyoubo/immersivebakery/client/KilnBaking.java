@@ -1,9 +1,10 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.renyigesai.bakeries.block.stone_kiln.StoneKilnBlockEntity;
-import com.renyigesai.bakeries.recipe.StoneKilnRecipe;
+import com.renyigesai.bakeries.common.blocks.stone_kiln.StoneKilnBlockEntity;
+import com.renyigesai.bakeries.common.recipe.StoneKilnRecipe;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -12,7 +13,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -79,9 +79,9 @@ public final class KilnBaking {
     private static ItemStack result(Level level, ItemStack raw) {
         var recipes = level.getRecipeManager();
         // Bakeries' StoneKilnRecipe.matches only runs on the server, but its ingredients are synced.
-        return Stream.<Recipe<?>>concat(recipes.getAllRecipesFor(StoneKilnRecipe.Type.INSTANCE).stream(),
+        return Stream.<RecipeHolder<?>>concat(recipes.getAllRecipesFor(StoneKilnRecipe.Type.INSTANCE).stream(),
                         recipes.getAllRecipesFor(RecipeType.SMOKING).stream())
-                .filter(recipe -> recipe.getIngredients().get(0).test(raw)).findFirst()
-                .map(recipe -> recipe.getResultItem(level.registryAccess())).orElse(ItemStack.EMPTY);
+                .filter(recipe -> recipe.value().getIngredients().get(0).test(raw)).findFirst()
+                .map(recipe -> recipe.value().getResultItem(level.registryAccess())).orElse(ItemStack.EMPTY);
     }
 }

@@ -3,8 +3,8 @@ package github.com.gengyoubo.immersivebakery.client;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.client.book.BookPage;
 import com.pockyl.diegesis.api.client.book.BookSource;
-import com.renyigesai.bakeries.block.glass_drink_cup.GlassDrinkCupBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.blocks.glass_drink_cup.GlassDrinkCupBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
 import github.com.gengyoubo.immersivebakery.cup.CupContents;
 import github.com.gengyoubo.immersivebakery.cup.CupStation;
 import java.util.List;
@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 final class CupBook implements BookSource {
     @Override
     public List<BookPage> pages(StationView view) {
-        return CupContents.recipes(view.level()).stream().map(recipe -> new BookPage(recipe.getId(),
-                recipe.getResultItem(view.level().registryAccess()), recipe.getIngredients())).toList();
+        return CupContents.recipes(view.level()).stream().map(recipe -> new BookPage(recipe.id(),
+                recipe.value().getResultItem(view.level().registryAccess()), recipe.value().getInputItems())).toList();
     }
 
     @Override
@@ -34,7 +34,7 @@ final class CupBook implements BookSource {
     @Override
     public Object current(StationView view) {
         var made = CupContents.made(view.level(), in(view));
-        return made == null ? null : made.getId();
+        return made == null ? null : made.id();
     }
 
     @Override

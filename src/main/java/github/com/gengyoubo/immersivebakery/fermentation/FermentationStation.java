@@ -1,25 +1,25 @@
 package github.com.gengyoubo.immersivebakery.fermentation;
 
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.ControlSpec;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.init.BakeriesRecipeTypes;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesRecipeTypes;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID)
 public final class FermentationStation {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveBakery.MOD_ID, "fermentation_box");
     public static final String POWER = "power";
@@ -71,14 +71,14 @@ public final class FermentationStation {
 
     public static boolean canFerment(Level level, ItemStack stack) {
         return !stack.isEmpty() && level.getRecipeManager()
-                .getRecipeFor(BakeriesRecipeTypes.FERMENTATION_BOX.get(), new SimpleContainer(stack), level).isPresent();
+                .getRecipeFor(BakeriesRecipeTypes.FERMENTATION_BOX_TYPE.get(), new SingleRecipeInput(stack), level).isPresent();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void restrictNativeMenu(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof FermentationBoxBlockEntity box
                 && FermentationPower.isPowered(box)) {
-            event.setUseBlock(Event.Result.DENY);
+            event.setUseBlock(TriState.FALSE);
         }
     }
 }

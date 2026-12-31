@@ -1,55 +1,56 @@
 package github.com.gengyoubo.immersivebakery.blender;
 
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
-import com.renyigesai.bakeries.recipe.BlenderRecipe;
+import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.recipe.BlenderRecipe;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 public final class BlenderRecipes {
     private BlenderRecipes() {
     }
 
     @Nullable
-    static BlenderRecipe find(BlenderBlockEntity blender) {
+    static RecipeHolder<BlenderRecipe> find(BlenderBlockEntity blender) {
         return find(blender.getLevel(), IntStream.range(0, BlenderStation.INGREDIENT_SLOTS)
                 .mapToObj(blender.getInventory()::getStackInSlot).toList());
     }
 
     @Nullable
-    public static BlenderRecipe find(Level level, List<ItemStack> ingredients) {
-        SimpleContainer container = new SimpleContainer(BlenderStation.INGREDIENT_SLOTS);
+    public static RecipeHolder<BlenderRecipe> find(Level level, List<ItemStack> ingredients) {
+        ItemStackHandler container = new ItemStackHandler(BlenderStation.INGREDIENT_SLOTS);
         int slot = 0;
         for (ItemStack stack : ingredients) {
             if (!stack.isEmpty()) {
-                container.setItem(slot++, stack);
+                container.setStackInSlot(slot++, stack);
             }
         }
-        return slot == 0 ? null : level.getRecipeManager().getRecipeFor(BlenderRecipe.Type.INSTANCE, container, level).orElse(null);
+        return slot == 0 ? null : level.getRecipeManager().getRecipeFor(BlenderRecipe.Type.INSTANCE, new RecipeWrapper(container), level).orElse(null);
     }
 
     public static boolean isIngredient(Level level, ItemStack stack) {
         return !stack.isEmpty() && all(level).stream()
-                .anyMatch(recipe -> recipe.getIngredients().stream().anyMatch(ingredient -> takes(ingredient, stack)));
+                .anyMatch(recipe -> recipe.value().getInputItems().stream().anyMatch(ingredient -> takes(ingredient, stack)));
     }
 
     public static boolean isContainer(Level level, ItemStack stack) {
-        return !stack.isEmpty() && all(level).stream().anyMatch(recipe -> recipe.getContainer().is(stack.getItem()));
+        return !stack.isEmpty() && all(level).stream().anyMatch(recipe -> recipe.value().getContainer().is(stack.getItem()));
     }
 
     /** Whether a result comes in a container of its own instead of lying in the bowl. */
     public static boolean isServedInContainer(Level level, ItemStack result) {
         return all(level).stream()
-                .anyMatch(recipe -> !recipe.getContainer().isEmpty() && recipe.getResultItem(null).is(result.getItem()));
+                .anyMatch(recipe -> !recipe.value().getContainer().isEmpty() && recipe.value().getResultItem(null).is(result.getItem()));
     }
 
     /** Whether a stack, poured in if it is a liquid, is an ingredient. */
@@ -66,13 +67,13 @@ public final class BlenderRecipes {
         if (kinds.isEmpty()) {
             return List.of();
         }
-        BlenderRecipe current = find(blender);
-        List<BlenderRecipe> recipes = new ArrayList<>(all(blender.getLevel()));
-        recipes.sort(Comparator.comparing((BlenderRecipe recipe) -> recipe != current)
-                .thenComparing(recipe -> -recipe.getIngredients().size())
-                .thenComparing(BlenderRecipe::getId));
-        for (BlenderRecipe recipe : recipes) {
-            int[] parts = parts(recipe.getIngredients(), kinds);
+        RecipeHolder<BlenderRecipe> current = find(blender);
+        List<RecipeHolder<BlenderRecipe>> recipes = new ArrayList<>(all(blender.getLevel()));
+        recipes.sort(Comparator.comparing((RecipeHolder<BlenderRecipe> recipe) -> current == null || !recipe.id().equals(current.id()))
+                .thenComparing(recipe -> -recipe.value().getInputItems().size())
+                .thenComparing(RecipeHolder::id));
+        for (RecipeHolder<BlenderRecipe> recipe : recipes) {
+            int[] parts = parts(recipe.value().getInputItems(), kinds);
             if (parts != null) {
                 return lay(blender.getInventory(), kinds, parts);
             }
@@ -86,7 +87,7 @@ public final class BlenderRecipes {
      * the sets in it is used up before more is poured. {@code poured} gets the full vessels that were emptied, one a stack.
      */
     static boolean fill(BlenderBlockEntity blender, Inventory inventory, BlenderRecipe recipe, int sets, List<ItemStack> poured) {
-        List<Ingredient> ingredients = recipe.getIngredients();
+        List<Ingredient> ingredients = recipe.getInputItems();
         List<ItemStack> kinds = kinds(blender);
         if (kinds.stream().anyMatch(kind -> ingredients.stream().noneMatch(ingredient -> ingredient.test(kind)))) {
             return false;
@@ -153,7 +154,7 @@ public final class BlenderRecipes {
             if (stack.isEmpty() || !takes(ingredient, stack) || stack.getCount() <= used) {
                 continue;
             }
-            if (held.stream().anyMatch(kind -> ItemStack.isSameItemSameTags(kind, stack))) {
+            if (held.stream().anyMatch(kind -> ItemStack.isSameItemSameComponents(kind, stack))) {
                 return slot;
             }
             if (any < 0) {
@@ -184,7 +185,7 @@ public final class BlenderRecipes {
     }
 
     private static void add(List<ItemStack> kinds, ItemStack stack) {
-        kinds.stream().filter(kind -> ItemStack.isSameItemSameTags(kind, stack)).findFirst()
+        kinds.stream().filter(kind -> ItemStack.isSameItemSameComponents(kind, stack)).findFirst()
                 .ifPresentOrElse(kind -> kind.grow(stack.getCount()), () -> kinds.add(stack));
     }
 
@@ -229,7 +230,7 @@ public final class BlenderRecipes {
             for (int kind = 0; kind < parts.length; kind++) {
                 ItemStack stack = kinds.get(kind);
                 for (int slot = 0; slot < laid.length && missing[kind] > 0; slot++) {
-                    if (laid[slot] != null || pass == 0 && !ItemStack.isSameItemSameTags(inventory.getStackInSlot(slot), stack)) {
+                    if (laid[slot] != null || pass == 0 && !ItemStack.isSameItemSameComponents(inventory.getStackInSlot(slot), stack)) {
                         continue;
                     }
                     int count = Math.min(hold(stack), (left[kind] + missing[kind] - 1) / missing[kind]);
@@ -255,7 +256,7 @@ public final class BlenderRecipes {
         return rest;
     }
 
-    public static List<BlenderRecipe> all(Level level) {
+    public static List<RecipeHolder<BlenderRecipe>> all(Level level) {
         return level.getRecipeManager().getAllRecipesFor(BlenderRecipe.Type.INSTANCE);
     }
 }

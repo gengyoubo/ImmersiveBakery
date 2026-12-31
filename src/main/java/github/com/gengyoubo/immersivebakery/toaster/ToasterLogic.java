@@ -2,11 +2,11 @@ package github.com.gengyoubo.immersivebakery.toaster;
 
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.toaster.ToasterBlock;
-import com.renyigesai.bakeries.block.toaster.ToasterBlock.State;
-import com.renyigesai.bakeries.block.toaster.ToasterBlockEntity;
-import com.renyigesai.bakeries.config.BakeriesConfig;
-import com.renyigesai.bakeries.init.BakeriesSounds;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlock.State;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlockEntity;
+import com.renyigesai.bakeries.BakeriesConfig;
+import com.renyigesai.bakeries.common.init.BakeriesSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 final class ToasterLogic implements StationLogic {
     @Override

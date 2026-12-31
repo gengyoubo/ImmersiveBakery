@@ -2,7 +2,7 @@ package github.com.gengyoubo.immersivebakery.client;
 
 import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.StationView;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.sieve.FlourSieve;
 import java.util.Map;
 import java.util.WeakHashMap;

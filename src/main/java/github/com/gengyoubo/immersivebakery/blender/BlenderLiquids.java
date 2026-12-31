@@ -1,13 +1,15 @@
 package github.com.gengyoubo.immersivebakery.blender;
 
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
 
@@ -32,7 +34,7 @@ public final class BlenderLiquids {
     }
 
     public static boolean isStored(ItemStack stack) {
-        return stack.hasTag() && stack.getTag().getBoolean(STORED);
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(STORED);
     }
 
     static boolean hasStored(BlenderBlockEntity blender) {
@@ -52,7 +54,7 @@ public final class BlenderLiquids {
         } else if (full.is(Items.WATER_BUCKET)) {
             stored.setCount(full.getCount() * BOTTLES_PER_BUCKET);
         }
-        stored.getOrCreateTag().putBoolean(STORED, true);
+        CustomData.update(DataComponents.CUSTOM_DATA, stored, tag -> tag.putBoolean(STORED, true));
         return stored;
     }
 
@@ -65,7 +67,7 @@ public final class BlenderLiquids {
         int there = 0;
         for (int slot = 0; slot < BlenderStation.INGREDIENT_SLOTS; slot++) {
             ItemStack stack = blender.getInventory().getStackInSlot(slot);
-            there += ItemStack.isSameItemSameTags(stack, stored) ? stack.getCount() : 0;
+            there += ItemStack.isSameItemSameComponents(stack, stored) ? stack.getCount() : 0;
         }
         return there + stored.getCount() <= MOST;
     }
@@ -92,7 +94,7 @@ public final class BlenderLiquids {
             return ItemStack.EMPTY;
         }
         if (stored.is(Items.WATER_BUCKET) && vessel.is(Items.GLASS_BOTTLE)) {
-            return PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+            return PotionContents.createItemStack(Items.POTION, Potions.WATER);
         }
         if (stored.is(BakeriesItems.BOTTLE_MILK.get()) && vessel.is(Items.BUCKET)) {
             return new ItemStack(Items.MILK_BUCKET);
@@ -101,7 +103,7 @@ public final class BlenderLiquids {
             return ItemStack.EMPTY;
         }
         ItemStack filled = stored.copyWithCount(1);
-        filled.removeTagKey(STORED);
+        CustomData.update(DataComponents.CUSTOM_DATA, filled, tag -> tag.remove(STORED));
         return filled;
     }
 
@@ -115,14 +117,14 @@ public final class BlenderLiquids {
         int there = 0;
         for (int slot = 0; slot < BlenderStation.INGREDIENT_SLOTS; slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
-            there += ItemStack.isSameItemSameTags(stack, kind) ? stack.getCount() : 0;
+            there += ItemStack.isSameItemSameComponents(stack, kind) ? stack.getCount() : 0;
         }
         if (there < count) {
             return false;
         }
         for (int slot = BlenderStation.INGREDIENT_SLOTS - 1; slot >= 0 && count > 0; slot--) {
             ItemStack stack = inventory.getStackInSlot(slot);
-            if (ItemStack.isSameItemSameTags(stack, kind)) {
+            if (ItemStack.isSameItemSameComponents(stack, kind)) {
                 int taken = Math.min(count, stack.getCount());
                 inventory.setStackInSlot(slot, stack.copyWithCount(stack.getCount() - taken));
                 count -= taken;

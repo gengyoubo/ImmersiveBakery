@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
+import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 import org.joml.Vector3f;
 
 /** Draws whatever comes through it see-through. Items and blocks share the block atlas. */
@@ -29,12 +29,12 @@ final class Faded extends VertexConsumerWrapper {
     }
 
     @Override
-    public VertexConsumer normal(float x, float y, float z) {
-        return normal == null ? super.normal(x, y, z) : super.normal(normal.x, normal.y, normal.z);
+    public VertexConsumer setNormal(float x, float y, float z) {
+        return normal == null ? super.setNormal(x, y, z) : super.setNormal(normal.x, normal.y, normal.z);
     }
 
     @Override
-    public VertexConsumer color(int red, int green, int blue, int opacity) {
-        return super.color(red, green, blue, Math.round(opacity * alpha));
+    public VertexConsumer setColor(int red, int green, int blue, int opacity) {
+        return super.setColor(red, green, blue, Math.round(opacity * alpha));
     }
 }

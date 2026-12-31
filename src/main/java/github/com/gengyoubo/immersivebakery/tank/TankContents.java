@@ -1,11 +1,13 @@
 package github.com.gengyoubo.immersivebakery.tank;
 
-import com.renyigesai.bakeries.block.MilkTankBlock;
-import com.renyigesai.bakeries.block.YeastTankBlock;
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.init.BakeriesItems;
-import com.renyigesai.bakeries.util.PowderRegistry;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
+import com.renyigesai.bakeries.common.blocks.MilkTankBlock;
+import com.renyigesai.bakeries.common.blocks.YeastTankBlock;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
+import com.renyigesai.bakeries.common.utils.PowderRegistry;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -15,7 +17,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -23,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class TankContents {
     public static final TagKey<Item> SALT = tag("salt");
     /** What yeast is made of. */
-    public static final TagKey<Item> FLOUR = tag("flour/wheat");
+    public static final TagKey<Item> FLOUR = tag("flours/wheat");
     public static final int FLOUR_FOR_YEAST = 3;
     public static final int MOST_POWDER = 64;
     public static final int MOST_MILK = 3;
@@ -82,13 +83,13 @@ public final class TankContents {
                     ? new Change(tank.withPowder(new ItemStack(stack.getItem(), powder.getCount() + 1)), ItemStack.EMPTY, true, SoundEvents.SAND_PLACE)
                     : null;
         }
-        if (stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Potions.WATER) {
+        if (stack.is(Items.POTION) && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
             // Whatever flour is in there goes into it, as in Bakeries.
             return isEnoughFlour(tank) ? new Change(new Tank(BakeriesBlocks.YEAST_TANK.get().defaultBlockState().setValue(YeastTankBlock.YEAST, 0)),
                     new ItemStack(Items.GLASS_BOTTLE), true, SoundEvents.BOTTLE_EMPTY) : null;
         }
         return powder.isEmpty() && stack.is(Items.MILK_BUCKET)
-                ? new Change(new Tank(BakeriesBlocks.Milk_TANK.get().defaultBlockState()), new ItemStack(Items.BUCKET), true, SoundEvents.BUCKET_EMPTY)
+                ? new Change(new Tank(BakeriesBlocks.MILk_TANK.get().defaultBlockState()), new ItemStack(Items.BUCKET), true, SoundEvents.BUCKET_EMPTY)
                 : null;
     }
 
@@ -113,7 +114,7 @@ public final class TankContents {
     }
 
     public static boolean isMilk(Tank tank) {
-        return tank.state().is(BakeriesBlocks.Milk_TANK.get());
+        return tank.state().is(BakeriesBlocks.MILk_TANK.get());
     }
 
     /** All that it needs is in, and what it makes takes its time. */
@@ -145,6 +146,6 @@ public final class TankContents {
     }
 
     private static TagKey<Item> tag(String path) {
-        return ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", path));
+        return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", path));
     }
 }

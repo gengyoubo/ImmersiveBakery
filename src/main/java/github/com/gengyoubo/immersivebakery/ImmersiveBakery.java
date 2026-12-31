@@ -17,7 +17,7 @@ import github.com.gengyoubo.immersivebakery.sieve.FlourSieve;
 import github.com.gengyoubo.immersivebakery.storage.CupboardStation;
 import github.com.gengyoubo.immersivebakery.tank.TankStation;
 import github.com.gengyoubo.immersivebakery.toaster.ToasterStation;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.Mod;
 
 @Mod(ImmersiveBakery.MOD_ID)
 public final class ImmersiveBakery {

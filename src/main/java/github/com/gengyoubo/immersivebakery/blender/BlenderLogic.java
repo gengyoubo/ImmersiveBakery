@@ -1,11 +1,13 @@
 package github.com.gengyoubo.immersivebakery.blender;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.sounds.SoundEvents;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.SlotStorage;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.blender.BlenderBlock;
-import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlock;
+import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -204,7 +206,8 @@ final class BlenderLogic implements StationLogic {
     private static void poured(StationContext station, Player player, ItemStack full) {
         give(player, BlenderLiquids.emptied(full));
         CompoundTag data = new CompoundTag();
-        data.put(BlenderStation.POURED, full.save(new CompoundTag()));
+        // No more than that can be saved; how much it is, the bottles tell.
+        data.put(BlenderStation.POURED, full.copyWithCount(Math.min(full.getCount(), Item.ABSOLUTE_MAX_STACK_SIZE)).save(player.registryAccess()));
         data.putInt(BlenderStation.BOTTLES, BlenderLiquids.store(full).getCount());
         station.effect(BlenderStation.EFFECT_POURED, "batter", data);
     }
@@ -215,13 +218,13 @@ final class BlenderLogic implements StationLogic {
         }
         ResourceLocation id = ResourceLocation.tryParse(data.getString(BlenderStation.RECIPE));
         int sets = data.getBoolean(BlenderStation.ALL) ? FILL_MOST : 1;
-        BlenderRecipes.all(player.level()).stream().filter(recipe -> recipe.getId().equals(id)).findFirst().ifPresent(recipe -> {
+        BlenderRecipes.all(player.level()).stream().filter(recipe -> recipe.id().equals(id)).findFirst().ifPresent(recipe -> {
             List<ItemStack> poured = new ArrayList<>();
-            if (BlenderRecipes.fill(blender, player.getInventory(), recipe, sets, poured)) {
+            if (BlenderRecipes.fill(blender, player.getInventory(), recipe.value(), sets, poured)) {
                 // One pour for all bottles of a liquid.
                 List<ItemStack> pours = new ArrayList<>();
                 for (ItemStack full : poured) {
-                    pours.stream().filter(other -> ItemStack.isSameItemSameTags(other, full)).findFirst()
+                    pours.stream().filter(other -> ItemStack.isSameItemSameComponents(other, full)).findFirst()
                             .ifPresentOrElse(other -> other.grow(1), () -> pours.add(full));
                 }
                 pours.forEach(full -> poured(station, player, full));
@@ -248,8 +251,8 @@ final class BlenderLogic implements StationLogic {
         if (headUp != up) {
             headUp = up;
             // Bakeries uses block event 0 to raise and lower the head with its menu.
-            blender.sendBlockEvent(0, up ? 0 : 1);
-            station.level().playSound(null, station.pos(), up ? blender.getOpenSound() : blender.getCloseSound(),
+            station.level().blockEvent(station.pos(), station.blockState().getBlock(), 0, up ? 0 : 1);
+            station.level().playSound(null, station.pos(), up ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
                     SoundSource.BLOCKS, 0.6F, 1);
         }
     }

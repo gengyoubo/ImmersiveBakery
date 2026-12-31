@@ -1,6 +1,6 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlockEntity;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlockEntity;
 import github.com.gengyoubo.immersivebakery.tank.TankContent;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;

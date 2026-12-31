@@ -1,6 +1,7 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.pizza.CustomPizzaBlockEntity;
+import net.minecraft.core.HolderLookup;
+import com.renyigesai.bakeries.common.blocks.pizza.CustomPizzaBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -19,8 +20,8 @@ abstract class CustomPizzaBlockEntityMixin extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Override

@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class WorkBlockItemRenderer {
-    public static final String IS_BLOCK_MODEL = "Lcom/renyigesai/bakeries/util/measurer/ClientUtilsMeasurer;"
+    public static final String IS_BLOCK_MODEL = "Lcom/renyigesai/bakeries/common/utils/measurer/ClientUtilsMeasurer;"
             + "isItem3D(Lnet/minecraft/world/item/ItemStack;)Z";
 
     private WorkBlockItemRenderer() {

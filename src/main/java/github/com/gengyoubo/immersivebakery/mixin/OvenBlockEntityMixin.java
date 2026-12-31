@@ -1,6 +1,7 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
+import net.minecraft.core.HolderLookup;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
 import github.com.gengyoubo.immersivebakery.oven.OvenHeat;
 import github.com.gengyoubo.immersivebakery.oven.OvenPower;
 import net.minecraft.core.BlockPos;
@@ -28,8 +29,8 @@ abstract class OvenBlockEntityMixin implements OvenHeat {
     }
 
     // What Bakeries sends to clients has other names than what it reads there, so they never learn how far anything is.
-    @Inject(method = {"load", "m_142466_"}, at = @At("RETURN"))
-    private void immersiveBakery$readProgress(CompoundTag tag, CallbackInfo ci) {
+    @Inject(method = "loadAdditional", at = @At("RETURN"))
+    private void immersiveBakery$readProgress(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
         immersiveBakery$read(tag, "cooking_times", cooking_times);
         immersiveBakery$read(tag, "max_cooking_times", max_cooking_times);
         immersiveBakery$read(tag, "max_temperatures", max_temperatures);

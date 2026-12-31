@@ -3,10 +3,10 @@ package github.com.gengyoubo.immersivebakery.cake;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.init.BakeriesItems;
-import com.renyigesai.bakeries.block.custom_cake.CustomCakeBlockEntity;
-import com.renyigesai.bakeries.util.measurer.CakePartMeasurer;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
+import com.renyigesai.bakeries.common.blocks.custom_cake.CustomCakeBlockEntity;
+import com.renyigesai.bakeries.common.utils.measurer.CakePartMeasurer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.FlintAndSteelItem;
@@ -15,17 +15,19 @@ import net.minecraft.world.level.block.AbstractCandleBlock;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public final class CakeStation {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveBakery.MOD_ID, "custom_cake");
     public static final String ADD = "add";
+    /** What each item is on a cake, by its id. */
+    public static final String PARTS = "parts";
     private CakeStation() { }
     /** Returns the next layer that may be added, or null once all layers are present. */
     public static String nextPart(BlockEntity entity) {
         if (!(entity instanceof CustomCakeBlockEntity cake)) return CakePartMeasurer.CAKE_BASE;
-        byte[] used = cake.getPartUse();
+        int[] used = cake.getPartUse();
         String[] types = {CakePartMeasurer.CAKE_BASE, CakePartMeasurer.CAKE_FILLING,
                 CakePartMeasurer.CAKE_CREAM, CakePartMeasurer.CAKE_TOPPING};
         for (int i = 0; i < types.length; i++) {
@@ -45,7 +47,7 @@ public final class CakeStation {
     }
 
     public static void register() {
-        MinecraftForge.EVENT_BUS.addListener(CakeStation::onUseCake);
+        NeoForge.EVENT_BUS.addListener(CakeStation::onUseCake);
         Diegesis.station(ID).block(BakeriesBlocks.SILICONE_PAPER).block(BakeriesBlocks.CUSTOM_CAKE)
                 .orientation(Orientation.BLOCK_OPPOSITE)
                 .openWhen((player, pos, state) -> {

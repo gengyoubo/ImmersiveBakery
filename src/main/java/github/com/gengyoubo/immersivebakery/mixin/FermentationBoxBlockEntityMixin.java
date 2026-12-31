@@ -1,6 +1,6 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlockEntity;
 import github.com.gengyoubo.immersivebakery.fermentation.FermentationPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = FermentationBoxBlockEntity.class, remap = false)
 abstract class FermentationBoxBlockEntityMixin {
     @Redirect(method = "tick", at = @At(value = "INVOKE", target =
-            "Lcom/renyigesai/bakeries/block/fermentation_box/FermentationBoxBlockEntity;cookTick("
+            "Lcom/renyigesai/bakeries/common/blocks/fermentation_box/FermentationBoxBlockEntity;cookTick("
             + "Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;"
-            + "Lcom/renyigesai/bakeries/block/fermentation_box/FermentationBoxBlockEntity;)V"))
+            + "Lcom/renyigesai/bakeries/common/blocks/fermentation_box/FermentationBoxBlockEntity;)V"))
     private static void immersiveBakery$waitForPower(Level level, BlockPos pos, BlockState state,
                                                      FermentationBoxBlockEntity box) {
         if (FermentationPower.canFerment(box)) {

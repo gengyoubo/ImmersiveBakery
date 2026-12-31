@@ -174,7 +174,7 @@ final class FlourSievePainter {
     }
 
     private static void vertex(VertexConsumer out, PoseStack.Pose pose, float x, float y, float z, int color, float shade, int light) {
-        out.vertex(pose.pose(), x, y, z).color((color >> 16 & 255) / 255.0F * shade, (color >> 8 & 255) / 255.0F * shade, (color & 255) / 255.0F * shade, 1)
-                .uv(0.5F + x * PIXELS, 0.5F + z * PIXELS).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(pose.normal(), 0, 1, 0).endVertex();
+        out.addVertex(pose.pose(), x, y, z).setColor((color >> 16 & 255) / 255.0F * shade, (color >> 8 & 255) / 255.0F * shade, (color & 255) / 255.0F * shade, 1)
+                .setUv(0.5F + x * PIXELS, 0.5F + z * PIXELS).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
     }
 }

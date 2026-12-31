@@ -2,7 +2,7 @@ package github.com.gengyoubo.immersivebakery.tank;
 
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -126,7 +126,7 @@ final class TankLogic implements StationLogic {
         make(station.level(), station.pos(), change, slot);
         if (change.given()) {
             CompoundTag data = new CompoundTag();
-            data.put(TankStation.ITEM, used.save(new CompoundTag()));
+            data.put(TankStation.ITEM, used.save(station.level().registryAccess()));
             data.putInt(TankStation.SLOT, slot);
             station.effect(TankStation.EFFECT_ADDED, "tank", data);
         }

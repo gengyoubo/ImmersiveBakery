@@ -3,9 +3,9 @@ package github.com.gengyoubo.immersivebakery.cup;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
-import com.renyigesai.bakeries.block.glass_drink_cup.GlassDrinkCupBlock;
-import com.renyigesai.bakeries.block.glass_drink_cup.GlassDrinkCupBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesSounds;
+import com.renyigesai.bakeries.common.blocks.glass_drink_cup.GlassDrinkCupBlock;
+import com.renyigesai.bakeries.common.blocks.glass_drink_cup.GlassDrinkCupBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesSounds;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -117,7 +117,7 @@ final class CupLogic implements StationLogic {
             station.level().playSound(null, station.pos(), block.getSound(one), SoundSource.BLOCKS, 1, 1);
         }
         CompoundTag data = new CompoundTag();
-        data.put(CupStation.ITEM, one.save(new CompoundTag()));
+        data.put(CupStation.ITEM, one.save(player.registryAccess()));
         station.effect(CupStation.EFFECT_ADDED, "cup", data);
     }
 
@@ -136,7 +136,7 @@ final class CupLogic implements StationLogic {
 
     private void fill(StationContext station, Player player, @Nullable ResourceLocation id) {
         var inventory = player.getInventory();
-        CupContents.recipes(station.level()).stream().filter(recipe -> recipe.getId().equals(id)).findFirst().ifPresent(recipe -> {
+        CupContents.recipes(station.level()).stream().filter(recipe -> recipe.id().equals(id)).findFirst().ifPresent(recipe -> {
             List<Integer> slots = CupContents.missingFrom(recipe, CupContents.in(cup), inventory);
             if (slots == null) {
                 return;
@@ -163,7 +163,7 @@ final class CupLogic implements StationLogic {
             return;
         }
         Set<Player> users = Set.copyOf(station.users());
-        block.spawnOrSetBlock(made.getResultItem(station.level().registryAccess()).copy(), station.level(), station.pos());
+        block.spawnOrSetBlock(made.value().getResultItem(station.level().registryAccess()).copy(), station.level(), station.pos());
         for (Player user : users) {
             if (user instanceof ServerPlayer serverPlayer) {
                 Diegesis.close(serverPlayer);

@@ -1,9 +1,10 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
+import net.minecraft.core.HolderLookup;
 import com.pockyl.diegesis.api.state.StationHost;
 import com.pockyl.diegesis.api.state.StationState;
-import com.renyigesai.bakeries.block.cupboard.CupboardBlockEntity;
-import com.renyigesai.bakeries.block.dough_crafting_table.DoughCraftingTableBlockEntity;
+import com.renyigesai.bakeries.common.blocks.cupboard.CupboardBlockEntity;
+import com.renyigesai.bakeries.common.blocks.dough_crafting_table.DoughCraftingTableBlockEntity;
 import github.com.gengyoubo.immersivebakery.dough.DoughStation;
 import github.com.gengyoubo.immersivebakery.storage.CupboardStation;
 import github.com.gengyoubo.immersivebakery.storage.Drawers;
@@ -39,7 +40,7 @@ abstract class CupboardBlockEntityMixin extends RandomizableContainerBlockEntity
         items = NonNullList.withSize(Drawers.SLOT_COUNT, ItemStack.EMPTY);
     }
 
-    @Inject(method = {"getContainerSize", "m_6643_"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getContainerSize", at = @At("HEAD"), cancellable = true)
     private void immersiveBakery$getSize(CallbackInfoReturnable<Integer> cir) {
         cir.setReturnValue(Drawers.SLOT_COUNT);
     }
@@ -52,13 +53,13 @@ abstract class CupboardBlockEntityMixin extends RandomizableContainerBlockEntity
         return immersiveBakery$station;
     }
 
-    @Inject(method = {"saveAdditional", "m_183515_"}, at = @At("TAIL"))
-    private void immersiveBakery$savePlaces(CompoundTag tag, CallbackInfo ci) {
-        tag.put(immersiveBakery$STATION, stationState().save());
+    @Inject(method = "saveAdditional", at = @At("TAIL"))
+    private void immersiveBakery$savePlaces(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        tag.put(immersiveBakery$STATION, stationState().save(registries));
     }
 
-    @Inject(method = {"load", "m_142466_"}, at = @At("TAIL"))
-    private void immersiveBakery$loadPlaces(CompoundTag tag, CallbackInfo ci) {
-        stationState().load(tag.getCompound(immersiveBakery$STATION));
+    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void immersiveBakery$loadPlaces(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        stationState().load(tag.getCompound(immersiveBakery$STATION), registries);
     }
 }

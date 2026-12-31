@@ -4,7 +4,7 @@ import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -37,11 +37,7 @@ public final class BreadStation {
                 .block(BakeriesBlocks.CHEESE_COCOA_TOAST)
                 .block(BakeriesBlocks.POUND_CAKE)
                 .block(BakeriesBlocks.COUNTRY_BREAD)
-                .block(BakeriesBlocks.MOULD_CAKE_BASE)
-                .block(BakeriesBlocks.MOULD_CARROT_CAKE)
-                .block(BakeriesBlocks.MOULD_BASQUE_CAKE)
-                .block(BakeriesBlocks.MOULD_MATCHA_CAKE)
-                .block(BakeriesBlocks.MOULD_RED_VELVET_CAKE)
+                .block(BakeriesBlocks.MOULD_CAKE)
                 .block(BakeriesBlocks.CAKE_BASE)
                 .block(BakeriesBlocks.MULTI_LAYER_CREAM_CAKE)
                 .when(BreadStation::isBread)

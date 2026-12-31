@@ -59,11 +59,11 @@ final class BatterPainter {
 
     private static void quad(PoseStack.Pose pose, VertexConsumer vertices, int color, int light, float... corners) {
         for (int corner = 0; corner < 4; corner++) {
-            vertices.vertex(pose.pose(), corners[corner * 3], corners[corner * 3 + 1], corners[corner * 3 + 2])
-                    .color(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, 255)
-                    .uv(corner >= 2 ? 1 : 0, corner == 1 || corner == 2 ? 1 : 0)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
-                    .normal(pose.normal(), 0, 1, 0).endVertex();
+            vertices.addVertex(pose.pose(), corners[corner * 3], corners[corner * 3 + 1], corners[corner * 3 + 2])
+                    .setColor(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, 255)
+                    .setUv(corner >= 2 ? 1 : 0, corner == 1 || corner == 2 ? 1 : 0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                    .setNormal(pose, 0, 1, 0);
         }
     }
 }

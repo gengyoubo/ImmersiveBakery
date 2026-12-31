@@ -1,9 +1,10 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
+import net.minecraft.core.HolderLookup;
 import com.pockyl.diegesis.api.state.StationHost;
 import com.pockyl.diegesis.api.state.StationState;
-import com.renyigesai.bakeries.block.bread_basket.BreadBasketBlock;
-import com.renyigesai.bakeries.block.bread_basket.BreadBasketBlockEntity;
+import com.renyigesai.bakeries.common.blocks.bread_basket.BreadBasketBlock;
+import com.renyigesai.bakeries.common.blocks.bread_basket.BreadBasketBlockEntity;
 import github.com.gengyoubo.immersivebakery.basket.BasketMenuSlots;
 import github.com.gengyoubo.immersivebakery.basket.BreadBasketStation;
 import net.minecraft.core.BlockPos;
@@ -47,12 +48,12 @@ abstract class BreadBasketBlockEntityMixin extends RandomizableContainerBlockEnt
         items = NonNullList.withSize(BreadBasketStation.SLOT_COUNT, ItemStack.EMPTY);
     }
 
-    @Inject(method = {"getContainerSize", "m_6643_"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getContainerSize", at = @At("HEAD"), cancellable = true)
     private void immersiveBakery$getSize(CallbackInfoReturnable<Integer> cir) {
         cir.setReturnValue(BreadBasketStation.SLOT_COUNT);
     }
 
-    @Inject(method = {"createMenu", "m_6555_"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = "createMenu", at = @At("HEAD"), cancellable = true)
     private void immersiveBakery$showFirstSlots(int id, Inventory inventory, CallbackInfoReturnable<AbstractContainerMenu> cir) {
         cir.setReturnValue(BasketMenuSlots.menu(id, inventory, this));
     }
@@ -98,8 +99,8 @@ abstract class BreadBasketBlockEntityMixin extends RandomizableContainerBlockEnt
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Override
@@ -107,13 +108,13 @@ abstract class BreadBasketBlockEntityMixin extends RandomizableContainerBlockEnt
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Inject(method = {"saveAdditional", "m_183515_"}, at = @At("TAIL"))
-    private void immersiveBakery$savePlaces(CompoundTag tag, CallbackInfo ci) {
-        tag.put(immersiveBakery$STATION, stationState().save());
+    @Inject(method = "saveAdditional", at = @At("TAIL"))
+    private void immersiveBakery$savePlaces(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        tag.put(immersiveBakery$STATION, stationState().save(registries));
     }
 
-    @Inject(method = {"load", "m_142466_"}, at = @At("TAIL"))
-    private void immersiveBakery$loadPlaces(CompoundTag tag, CallbackInfo ci) {
-        stationState().load(tag.getCompound(immersiveBakery$STATION));
+    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void immersiveBakery$loadPlaces(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        stationState().load(tag.getCompound(immersiveBakery$STATION), registries);
     }
 }

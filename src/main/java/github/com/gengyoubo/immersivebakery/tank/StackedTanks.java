@@ -1,15 +1,15 @@
 package github.com.gengyoubo.immersivebakery.tank;
 
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesItems;
-import com.renyigesai.bakeries.util.PowderRegistry;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
+import com.renyigesai.bakeries.common.utils.PowderRegistry;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -69,7 +69,7 @@ public final class StackedTanks {
 
     /** What clicking them in the world does, on the server; null when it is what Bakeries does. */
     @Nullable
-    public static InteractionResult use(Level level, BlockPos pos, BlockState state, PowderTankBlockEntity tanks, Player player, ItemStack held,
+    public static ItemInteractionResult use(Level level, BlockPos pos, BlockState state, PowderTankBlockEntity tanks, Player player, ItemStack held,
                                         BlockHitResult hit) {
         if (held.is(BakeriesItems.FERMENTATION_TANK.get()) || playsNotes(held, level, pos)) {
             return null;
@@ -82,7 +82,7 @@ public final class StackedTanks {
             slot = there[there.length - 1];
         }
         if (slot < 0 || !tanks.tanks[slot].present) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         boolean isPlain = content(tanks, slot) == null;
         if (isPlain && (picksUp || (held.isEmpty() || PowderRegistry.isPowder(held)) && (slot == 0 || tanks.firstEmptySlot() != 1))) {
@@ -91,17 +91,17 @@ public final class StackedTanks {
         }
         Tank tank = Tank.of(level, pos, slot);
         if (held.isEmpty()) {
-            return !TankContents.isYeast(tank) && TankLogic.takeByHand(level, pos, player, slot) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            return !TankContents.isYeast(tank) && TankLogic.takeByHand(level, pos, player, slot) ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         var change = TankContents.use(tank, held);
         if (change == null) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!player.getAbilities().instabuild) {
             held.shrink(1);
         }
         TankLogic.give(player, change.returned());
         TankLogic.make(level, pos, change, slot);
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 }

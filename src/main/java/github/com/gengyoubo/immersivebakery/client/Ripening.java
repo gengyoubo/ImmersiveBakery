@@ -1,11 +1,12 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
-import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
-import com.renyigesai.bakeries.block.toaster.ToasterBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesRecipeTypes;
-import com.renyigesai.bakeries.recipe.oven.OvenRecipe;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlockEntity;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
+import com.renyigesai.bakeries.common.blocks.toaster.ToasterBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesRecipeTypes;
+import com.renyigesai.bakeries.common.recipe.oven.OvenRecipe;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +57,7 @@ public final class Ripening {
     }
 
     public static Stage inBox(FermentationBoxBlockEntity box, int slot) {
-        return Stage.of(product(box.getLevel(), BakeriesRecipeTypes.FERMENTATION_BOX.get(), box.getItem(slot)), box.getFermentationTime()[slot],
+        return Stage.of(product(box.getLevel(), BakeriesRecipeTypes.FERMENTATION_BOX_TYPE.get(), box.getItem(slot)), box.getFermentationTime()[slot],
                 box.getFermentationMaxTime());
     }
 
@@ -70,7 +71,8 @@ public final class Ripening {
         if (level == null || raw.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        for (Recipe<?> recipe : recipes(level, type)) {
+        for (RecipeHolder<?> holder : recipes(level, type)) {
+            Recipe<?> recipe = holder.value();
             if (!recipe.getIngredients().isEmpty() && recipe.getIngredients().get(0).test(raw)) {
                 return recipe.getResultItem(level.registryAccess());
             }
@@ -79,7 +81,7 @@ public final class Ripening {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Iterable<Recipe<?>> recipes(Level level, RecipeType<?> type) {
+    private static Iterable<RecipeHolder<?>> recipes(Level level, RecipeType<?> type) {
         return (Iterable) level.getRecipeManager().getAllRecipesFor((RecipeType) type);
     }
 

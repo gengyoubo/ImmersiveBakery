@@ -1,6 +1,6 @@
 package github.com.gengyoubo.immersivebakery.client;
 
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -15,7 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** The colours of liquids and batters, read from the icons of what they come in without its glass or metal. */
 final class FoodColors {

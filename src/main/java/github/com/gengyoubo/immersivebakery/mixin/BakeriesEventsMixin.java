@@ -1,10 +1,10 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.event.BakeriesEvents;
+import com.renyigesai.bakeries.common.event.BakeriesEvents;
 import github.com.gengyoubo.immersivebakery.bread.BreadStation;
 import net.minecraft.world.InteractionHand;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

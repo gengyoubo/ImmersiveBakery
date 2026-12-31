@@ -1,7 +1,7 @@
 package github.com.gengyoubo.immersivebakery.tank;
 
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlock;
-import com.renyigesai.bakeries.block.powder_tank.PowderTankBlockEntity;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlock;
+import com.renyigesai.bakeries.common.blocks.powder_tank.PowderTankBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;

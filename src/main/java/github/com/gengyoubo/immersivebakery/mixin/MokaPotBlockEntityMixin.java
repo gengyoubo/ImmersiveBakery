@@ -1,8 +1,8 @@
 package github.com.gengyoubo.immersivebakery.mixin;
 
-import com.renyigesai.bakeries.block.moka_pot.MokaPotBlockEntity;
+import com.renyigesai.bakeries.common.blocks.moka_pot.MokaPotBlockEntity;
 import github.com.gengyoubo.immersivebakery.moka.MokaPotContents;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

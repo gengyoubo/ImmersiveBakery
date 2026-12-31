@@ -2,7 +2,7 @@ package github.com.gengyoubo.immersivebakery.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.renyigesai.bakeries.item.CustomPizzaItem;
+import com.renyigesai.bakeries.common.items.CustomPizzaItem;
 import java.util.List;
 import java.util.function.BiPredicate;
 import net.minecraft.client.Minecraft;
@@ -11,7 +11,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.ForgeHooksClient;
+import net.neoforged.neoforge.client.ClientHooks;
 
 /**
  * What a pizza made by the player has on it. Bakeries keeps it on the raw pizza, through the kiln and on the baked one placed, but
@@ -29,8 +29,7 @@ public final class PizzaToppings {
 
     /** Of a raw or baked pizza made by the player; none for any other stack. */
     public static List<ItemStack> of(ItemStack pizza) {
-        // Not getOrCreateTag, which Bakeries' own getter uses: drawing changes nothing.
-        return pizza.getItem() instanceof CustomPizzaItem item && pizza.hasTag() ? item.getInventoryList(pizza) : List.of();
+        return pizza.getItem() instanceof CustomPizzaItem item ? item.getInventoryList(pizza) : List.of();
     }
 
     /** From the block's corner; {@code shown} says whether there is pizza at a place of the block, x and z from 0 to 1. */
@@ -61,7 +60,7 @@ public final class PizzaToppings {
             return;
         }
         pose.pushPose();
-        ForgeHooksClient.handleCameraTransforms(pose, model, context, false);
+        ClientHooks.handleCameraTransforms(pose, model, context, false);
         pose.translate(-0.5F, -0.5F, -0.5F);
         draw(toppings, Direction.NORTH, pose, buffers, light, overlay, (x, z) -> true);
         pose.popPose();

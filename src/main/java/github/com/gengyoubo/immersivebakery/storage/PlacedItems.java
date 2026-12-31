@@ -60,7 +60,7 @@ public record PlacedItems(StationState state, String group, int first, int count
         for (boolean empty : new boolean[] {false, true}) {
             for (int i = 0; i < count && !stack.isEmpty(); i++) {
                 ItemStack there = item(i);
-                if (there.isEmpty() != empty || !empty && !ItemStack.isSameItemSameTags(there, stack)) {
+                if (there.isEmpty() != empty || !empty && !ItemStack.isSameItemSameComponents(there, stack)) {
                     continue;
                 }
                 int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - there.getCount());

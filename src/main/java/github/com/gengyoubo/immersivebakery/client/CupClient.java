@@ -1,5 +1,6 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.pockyl.diegesis.api.client.DiegesisClient;
@@ -8,9 +9,9 @@ import com.pockyl.diegesis.api.client.NodeView;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
-import com.renyigesai.bakeries.block.glass_drink_cup.GlassDrinkCupBlockEntity;
-import com.renyigesai.bakeries.init.BakeriesSounds;
-import com.renyigesai.bakeries.recipe.CoffeeRecipe;
+import com.renyigesai.bakeries.common.blocks.glass_drink_cup.GlassDrinkCupBlockEntity;
+import com.renyigesai.bakeries.common.init.BakeriesSounds;
+import com.renyigesai.bakeries.common.recipe.DrinkRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.cup.CupContents;
 import github.com.gengyoubo.immersivebakery.cup.CupStation;
@@ -24,17 +25,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Vector3f;
 
 /**
  * The drink cup: what goes into it, shaking it up and down until that is mixed, pouring it into the cup the drink is served in, and
  * what falls into that at last.
  */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CupClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.drink_cup.";
     private static final String CUP = "cup";
@@ -79,7 +80,7 @@ public final class CupClient implements StationBehavior {
     private final AddedItems added = new AddedItems(MOUTH, CupContents::isPoured, FoodColors::liquid);
     private List<ItemStack> shown = List.of();
     @Nullable
-    private CoffeeRecipe made;
+    private RecipeHolder<DrinkRecipe> made;
     private ItemStack drink = ItemStack.EMPTY;
     private float level;
     private float shaken;
@@ -397,7 +398,7 @@ public final class CupClient implements StationBehavior {
     @Override
     public void onEffect(StationView view, ResourceLocation effect, String node, CompoundTag data) {
         if (CupStation.EFFECT_ADDED.equals(effect)) {
-            added.add(ItemStack.of(data.getCompound(CupStation.ITEM)));
+            added.add(ItemStack.parseOptional(view.level().registryAccess(), data.getCompound(CupStation.ITEM)));
         }
     }
 
@@ -407,7 +408,7 @@ public final class CupClient implements StationBehavior {
     }
 
     private void refresh(StationView view) {
-        CoffeeRecipe before = made;
+        RecipeHolder<DrinkRecipe> before = made;
         made = CupContents.made(view.level(), shown);
         if (made != before && stage == CupStation.MIXING) {
             shaken = 0;
@@ -415,7 +416,7 @@ public final class CupClient implements StationBehavior {
         }
         boolean mixing = stage == CupStation.MIXING;
         if (made != null || mixing) {
-            drink = made == null ? ItemStack.EMPTY : made.getResultItem(view.level().registryAccess());
+            drink = made == null ? ItemStack.EMPTY : made.value().getResultItem(view.level().registryAccess());
         }
         List<ItemStack> in = shown;
         view.setInventoryFilter(stack -> mixing && CupContents.accepts(view.level(), in, stack));

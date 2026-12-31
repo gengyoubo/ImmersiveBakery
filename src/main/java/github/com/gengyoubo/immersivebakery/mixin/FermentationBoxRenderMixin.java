@@ -2,9 +2,9 @@ package github.com.gengyoubo.immersivebakery.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.renyigesai.bakeries.block.fermentation_box.FermentationBoxBlockEntity;
-import com.renyigesai.bakeries.client.model.FermentationBoxModel;
-import com.renyigesai.bakeries.client.render.block.FermentationBoxRender;
+import com.renyigesai.bakeries.common.blocks.fermentation_box.FermentationBoxBlockEntity;
+import com.renyigesai.bakeries.common.client.model.FermentationBoxModel;
+import com.renyigesai.bakeries.common.client.render.block.FermentationBoxRender;
 import github.com.gengyoubo.immersivebakery.client.FermentationClient;
 import github.com.gengyoubo.immersivebakery.client.Ripening;
 import github.com.gengyoubo.immersivebakery.client.WorkBlockItemRenderer;
@@ -57,7 +57,7 @@ abstract class FermentationBoxRenderMixin {
             }
             pose.pushPose();
             pose.translate(0, 0, immersiveBakery$knobTravel(box, cube.minX, cube.minZ) / 16.0F);
-            cube.compile(pose.last(), vertices, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+            cube.compile(pose.last(), vertices, light, overlay, -1);
             pose.popPose();
         });
         pose.popPose();
@@ -73,7 +73,7 @@ abstract class FermentationBoxRenderMixin {
     }
 
     @Redirect(method = "renderItem", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, args = "array=get",
-            target = "Lcom/renyigesai/bakeries/client/render/block/FermentationBoxRender;YS:[F"))
+            target = "Lcom/renyigesai/bakeries/common/client/render/block/FermentationBoxRender;YS:[F"))
     private float immersiveBakery$levelRackItems(float[] offsets, int slot) {
         // Bakeries staggers adjacent slots vertically. Use the rack's base height for each slot.
         return 0.0F;
@@ -84,8 +84,8 @@ abstract class FermentationBoxRenderMixin {
         throw new AssertionError();
     }
 
-    @Redirect(method = "renderItem", at = @At(value = "INVOKE", target = "Lcom/renyigesai/bakeries/client/render/block/FermentationBoxRender;renderModel("
-            + "Lnet/minecraft/world/item/ItemStack;Lcom/renyigesai/bakeries/block/fermentation_box/FermentationBoxBlockEntity;Lcom/mojang/blaze3d/vertex/PoseStack;"
+    @Redirect(method = "renderItem", at = @At(value = "INVOKE", target = "Lcom/renyigesai/bakeries/common/client/render/block/FermentationBoxRender;renderModel("
+            + "Lnet/minecraft/world/item/ItemStack;Lcom/renyigesai/bakeries/common/blocks/fermentation_box/FermentationBoxBlockEntity;Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource;II)V"))
     private void immersiveBakery$drawRaw(FermentationBoxRender renderer, ItemStack stack, FermentationBoxBlockEntity box, PoseStack pose, MultiBufferSource buffers,
                                          int overlay, int seed) {

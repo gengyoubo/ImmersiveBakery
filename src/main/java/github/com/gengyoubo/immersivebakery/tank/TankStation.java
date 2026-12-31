@@ -2,8 +2,8 @@ package github.com.gengyoubo.immersivebakery.tank;
 
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.station.StationType.Orientation;
-import com.renyigesai.bakeries.init.BakeriesBlocks;
-import com.renyigesai.bakeries.init.BakeriesItems;
+import com.renyigesai.bakeries.common.init.BakeriesBlocks;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +33,7 @@ public final class TankStation {
     public static void register() {
         Diegesis.station(ID)
                 .block(BakeriesBlocks.POWDER_TANK)
-                .block(BakeriesBlocks.Milk_TANK)
+                .block(BakeriesBlocks.MILk_TANK)
                 .block(BakeriesBlocks.YEAST_TANK)
                 .block(BakeriesBlocks.CHEESE_TANK)
                 .when(state -> !TankContents.isStacked(state))

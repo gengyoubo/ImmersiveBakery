@@ -1,10 +1,11 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.client.book.BookPage;
 import com.pockyl.diegesis.api.client.book.BookSource;
-import com.renyigesai.bakeries.init.BakeriesItems;
-import com.renyigesai.bakeries.recipe.flour_sieve.FlourSieveRecipe;
+import com.renyigesai.bakeries.common.init.BakeriesItems;
+import com.renyigesai.bakeries.common.recipe.FlourSieveRecipe;
 import github.com.gengyoubo.immersivebakery.sieve.FlourSieve;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -16,8 +17,8 @@ final class FlourSieveBook implements BookSource {
     @Override
     public List<BookPage> pages(StationView view) {
         return view.level().getRecipeManager().getAllRecipesFor(FlourSieveRecipe.Type.INSTANCE).stream()
-                .map(recipe -> new BookPage(recipe.getId(), recipe.getResultItem(view.level().registryAccess()).copy(),
-                        recipe.getIngredients()))
+                .map(recipe -> new BookPage(recipe.id(), recipe.value().getResultItem(view.level().registryAccess()).copy(),
+                        recipe.value().getIngredients()))
                 .toList();
     }
 
@@ -47,7 +48,7 @@ final class FlourSieveBook implements BookSource {
 
     @Override
     public Object current(StationView view) {
-        return FlourSieve.recipe(view.state().getItem(FlourSieve.INPUT), view.level()).map(FlourSieveRecipe::getId).orElse(null);
+        return FlourSieve.recipe(view.state().getItem(FlourSieve.INPUT), view.level()).map(RecipeHolder::id).orElse(null);
     }
 
     @Override

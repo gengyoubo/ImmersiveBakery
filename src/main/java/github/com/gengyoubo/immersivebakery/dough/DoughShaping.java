@@ -1,6 +1,9 @@
 package github.com.gengyoubo.immersivebakery.dough;
 
-import com.renyigesai.bakeries.recipe.DoughCraftingRecipe;
+import com.renyigesai.bakeries.common.init.BakeriesRecipeTypes;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import com.renyigesai.bakeries.common.recipe.DoughCraftingRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +11,6 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -22,24 +24,24 @@ public final class DoughShaping {
     private DoughShaping() {
     }
 
-    public static List<DoughCraftingRecipe> recipes(Level level, ItemStack dough) {
+    public static List<RecipeHolder<DoughCraftingRecipe>> recipes(Level level, ItemStack dough) {
         return dough.isEmpty() ? List.of()
-                : level.getRecipeManager().getRecipesFor(DoughCraftingRecipe.Type.INSTANCE, new SimpleContainer(dough), level);
+                : level.getRecipeManager().getRecipesFor(BakeriesRecipeTypes.DOUGH_CRAFTING_TYPE.get(), new SingleRecipeInput(dough), level);
     }
 
     @Nullable
-    public static DoughCraftingRecipe recipe(Level level, ItemStack dough, @Nullable ResourceLocation id) {
-        return recipes(level, dough).stream().filter(recipe -> recipe.getId().equals(id)).findFirst().orElse(null);
+    public static RecipeHolder<DoughCraftingRecipe> recipe(Level level, ItemStack dough, @Nullable ResourceLocation id) {
+        return recipes(level, dough).stream().filter(recipe -> recipe.id().equals(id)).findFirst().orElse(null);
     }
 
     /** What one piece of the dough gives; perfectly fermented dough gives more. */
-    public static ItemStack product(Level level, ItemStack dough, DoughCraftingRecipe recipe) {
-        ItemStack product = recipe.assemble(new SimpleContainer(dough.copy()), level.registryAccess());
+    public static ItemStack product(Level level, ItemStack dough, RecipeHolder<DoughCraftingRecipe> recipe) {
+        ItemStack product = recipe.value().assemble(new SingleRecipeInput(dough.copy()), level.registryAccess());
         return product.isItemEnabled(level.enabledFeatures()) ? product : ItemStack.EMPTY;
     }
 
     /** Makes of one piece of the dough what that gives, in stacks; nothing when it does not fit in that many slots. */
-    public static List<ItemStack> shape(Level level, ItemStack dough, DoughCraftingRecipe recipe, int slots) {
+    public static List<ItemStack> shape(Level level, ItemStack dough, RecipeHolder<DoughCraftingRecipe> recipe, int slots) {
         ItemStack product = product(level, dough, recipe);
         if (product.isEmpty()) {
             return List.of();

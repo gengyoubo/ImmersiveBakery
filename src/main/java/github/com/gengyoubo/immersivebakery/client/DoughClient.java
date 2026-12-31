@@ -1,5 +1,6 @@
 package github.com.gengyoubo.immersivebakery.client;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -10,7 +11,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.StationState;
-import com.renyigesai.bakeries.recipe.DoughCraftingRecipe;
+import com.renyigesai.bakeries.common.recipe.DoughCraftingRecipe;
 import github.com.gengyoubo.immersivebakery.ImmersiveBakery;
 import github.com.gengyoubo.immersivebakery.dough.DoughShaping;
 import github.com.gengyoubo.immersivebakery.dough.DoughStation;
@@ -32,15 +33,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 /** Dough on the board, what it can become over it, and the rolling pin. */
-@Mod.EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveBakery.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class DoughClient implements StationBehavior {
     private static final String LANG = "immersive_bakery.dough_crafting_table.";
     private static final String CHOICE = "choice_";
@@ -100,7 +101,7 @@ public final class DoughClient implements StationBehavior {
 
     private final DrawerView drawers = new DrawerView("pull_or_board");
     private final Map<Item, Boolean> usable = new HashMap<>();
-    private List<DoughCraftingRecipe> recipes = List.of();
+    private List<RecipeHolder<DoughCraftingRecipe>> recipes = List.of();
     private ItemStack dough = ItemStack.EMPTY;
     /** What one piece of the dough becomes. */
     private ItemStack product = ItemStack.EMPTY;
@@ -185,7 +186,7 @@ public final class DoughClient implements StationBehavior {
         for (int i = 0; i < CHOICES; i++) {
             int place = i;
             view.node(CHOICE + i).ifPresent(node -> node.setPainter((pose, buffers, light) -> {
-                DoughCraftingRecipe recipe = choice(place);
+                RecipeHolder<DoughCraftingRecipe> recipe = choice(place);
                 if (recipe != null) {
                     drawChoice(view, pose, buffers, recipe);
                 }
@@ -410,20 +411,20 @@ public final class DoughClient implements StationBehavior {
     }
 
     private void pick(StationView view, String node) {
-        DoughCraftingRecipe recipe = choice(Integer.parseInt(node.substring(CHOICE.length())));
+        RecipeHolder<DoughCraftingRecipe> recipe = choice(Integer.parseInt(node.substring(CHOICE.length())));
         if (recipe != null && waiting <= 0) {
-            if (!recipe.getId().equals(picked)) {
+            if (!recipe.id().equals(picked)) {
                 // Divided otherwise.
                 unite();
             }
-            picked = recipe.getId();
+            picked = recipe.id();
             view.playSound(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, "work", 0.6F, 1);
             refresh(view);
         }
     }
 
     @Nullable
-    private DoughCraftingRecipe choice(int place) {
+    private RecipeHolder<DoughCraftingRecipe> choice(int place) {
         int index = firstRow * COLUMNS + place;
         return cleared && index < recipes.size() ? recipes.get(index) : null;
     }
@@ -569,9 +570,9 @@ public final class DoughClient implements StationBehavior {
         }
     }
 
-    private void drawChoice(StationView view, PoseStack pose, MultiBufferSource buffers, DoughCraftingRecipe recipe) {
+    private void drawChoice(StationView view, PoseStack pose, MultiBufferSource buffers, RecipeHolder<DoughCraftingRecipe> recipe) {
         ItemStack product = DoughShaping.product(view.level(), dough, recipe);
-        boolean isPicked = recipe.getId().equals(picked);
+        boolean isPicked = recipe.id().equals(picked);
         pose.pushPose();
         // What is drawn here faces up from the node.
         pose.mulPose(Axis.XP.rotationDegrees(90));
@@ -601,9 +602,9 @@ public final class DoughClient implements StationBehavior {
     }
 
     private static void corner(PoseStack.Pose pose, VertexConsumer vertices, int color, float x, float y) {
-        vertices.vertex(pose.pose(), x, y, 0).color(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, color >>> 24)
-                .uv(x < 0 ? 0 : 1, y < 0 ? 0 : 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
-                .normal(pose.normal(), 0, 0, -1).endVertex();
+        vertices.addVertex(pose.pose(), x, y, 0).setColor(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, color >>> 24)
+                .setUv(x < 0 ? 0 : 1, y < 0 ? 0 : 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
+                .setNormal(pose, 0, 0, -1);
     }
 
     private void refresh(StationView view) {
@@ -614,7 +615,7 @@ public final class DoughClient implements StationBehavior {
         products = inUse ? state.getItems(DoughStation.PRODUCTS) : new ItemStack[0];
         int made = made();
         cleared = made == 0;
-        if (!ItemStack.isSameItemSameTags(now, dough) || wasCleared && !cleared) {
+        if (!ItemStack.isSameItemSameComponents(now, dough) || wasCleared && !cleared) {
             rolled = 0;
             unite();
             waiting = 0;
@@ -622,8 +623,8 @@ public final class DoughClient implements StationBehavior {
         if (!now.is(dough.getItem())) {
             recipes = DoughShaping.recipes(view.level(), now);
             firstRow = 0;
-            if (recipes.stream().noneMatch(recipe -> recipe.getId().equals(picked))) {
-                picked = recipes.size() == 1 ? recipes.get(0).getId() : null;
+            if (recipes.stream().noneMatch(recipe -> recipe.id().equals(picked))) {
+                picked = recipes.size() == 1 ? recipes.get(0).id() : null;
             }
         }
         dough = now.copy();
@@ -659,7 +660,7 @@ public final class DoughClient implements StationBehavior {
             if (node == null) {
                 continue;
             }
-            DoughCraftingRecipe recipe = view.isInUse() ? choice(i) : null;
+            RecipeHolder<DoughCraftingRecipe> recipe = view.isInUse() ? choice(i) : null;
             node.setVisible(recipe != null);
             node.setEnabled(recipe != null);
             if (recipe == null) {

@@ -1,13 +1,14 @@
 package github.com.gengyoubo.immersivebakery.bread;
 
+import com.renyigesai.bakeries.common.init.BakeriesItems;
 import com.renyigesai.bakeries.api.block.IKnifeCutBlock;
 import com.renyigesai.bakeries.api.block.IMouldBlock;
-import com.renyigesai.bakeries.block.CountryBreadBlock;
-import com.renyigesai.bakeries.block.MouldCakeBlock;
-import com.renyigesai.bakeries.block.MouldToastBlock;
-import com.renyigesai.bakeries.block.ToastBlock;
-import com.renyigesai.bakeries.block.cake.CakeBaseBlock;
-import com.renyigesai.bakeries.block.cake.MultiLayerCreamCakeBlock;
+import com.renyigesai.bakeries.common.blocks.CountryBreadBlock;
+import com.renyigesai.bakeries.common.blocks.mould_cake.MouldCakeBlock;
+import com.renyigesai.bakeries.common.blocks.MouldToastBlock;
+import com.renyigesai.bakeries.common.blocks.ToastBlock;
+import com.renyigesai.bakeries.common.blocks.cake.CakeBaseBlock;
+import com.renyigesai.bakeries.common.blocks.cake.MultiLayerCreamCakeBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -23,14 +24,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 /** What a knife does to bread and cake: it loosens them from their mould, and cuts them up. */
 public final class BreadCutting {
     private static final TagKey<Item> BREAD_KNIVES = ItemTags.create(ResourceLocation.fromNamespaceAndPath("bakeries", "bread_knife"));
-    private static final TagKey<Item> KNIVES = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "tools/knives"));
+    private static final TagKey<Item> KNIVES = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "tools/knife"));
     /** Bakeries' bread lies along x of its model from here to there, pixels. */
     private static final float FROM = 4;
     private static final float TO = 12;
     /** Its cakes take up this much both ways, and a cake base is that high. */
     public static final float CAKE_FROM = 3;
     public static final float CAKE_TO = 13;
-    private static final float CAKE_HEIGHT = 6;
+    private static final float CAKE_HEIGHT = 8;
 
     private BreadCutting() {
     }
@@ -121,11 +122,10 @@ public final class BreadCutting {
         return FROM + (TO - FROM) * line / wholeSlices(bread);
     }
 
-    /** The bread out of its mould stands where that stood; the mould goes to the player. */
-    public static Result loosen(BlockState mould) {
-        IMouldBlock block = (IMouldBlock) mould.getBlock();
-        Item content = block.getMouldContentItem().get();
-        ItemStack empty = new ItemStack(block.getMouldItem().get());
+    /** The bread out of its mould stands where that stood; the mould goes to the player. {@code cake} is what a cake mould holds. */
+    public static Result loosen(BlockState mould, ItemStack cake) {
+        Item content = mould.getBlock() instanceof IMouldBlock block ? block.getMouldContentItem().get() : cake.getItem();
+        ItemStack empty = new ItemStack(mould.getBlock() instanceof IMouldBlock block ? block.getMouldItem().get() : BakeriesItems.MOULD_TWO.get());
         if (!(content instanceof BlockItem bread)) {
             return new Result(Blocks.AIR.defaultBlockState(), List.of(empty, new ItemStack(content)));
         }

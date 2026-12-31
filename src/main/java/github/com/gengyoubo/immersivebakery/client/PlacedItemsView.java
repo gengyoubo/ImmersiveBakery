@@ -194,7 +194,7 @@ final class PlacedItemsView {
     private static boolean fitsOnto(PlacedItems there, ItemStack stack) {
         int room = 0;
         for (int i = 0; i < there.count(); i++) {
-            if (ItemStack.isSameItemSameTags(there.item(i), stack)) {
+            if (ItemStack.isSameItemSameComponents(there.item(i), stack)) {
                 room += stack.getMaxStackSize() - there.item(i).getCount();
             }
         }

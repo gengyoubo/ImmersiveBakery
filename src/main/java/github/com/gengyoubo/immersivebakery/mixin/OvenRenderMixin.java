@@ -2,10 +2,10 @@ package github.com.gengyoubo.immersivebakery.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.renyigesai.bakeries.block.oven.OvenBlockEntity;
-import com.renyigesai.bakeries.client.model.OvenModel;
-import com.renyigesai.bakeries.client.render.block.OvenRender;
-import com.renyigesai.bakeries.init.BakeriesItemTag;
+import com.renyigesai.bakeries.common.blocks.oven.OvenBlockEntity;
+import com.renyigesai.bakeries.common.client.model.OvenModel;
+import com.renyigesai.bakeries.common.client.render.block.OvenRender;
+import com.renyigesai.bakeries.common.tag.CommonTags;
 import github.com.gengyoubo.immersivebakery.client.OvenClient;
 import github.com.gengyoubo.immersivebakery.client.Ripening;
 import github.com.gengyoubo.immersivebakery.client.WorkBlockItemRenderer;
@@ -48,7 +48,7 @@ abstract class OvenRenderMixin {
     }
 
     @Redirect(method = "renderItem", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, args = "array=get",
-            target = "Lcom/renyigesai/bakeries/client/render/block/OvenRender;YS:[F"))
+            target = "Lcom/renyigesai/bakeries/common/client/render/block/OvenRender;YS:[F"))
     private float immersiveBakery$levelRackItems(float[] offsets, int slot) {
         // Bakeries staggers adjacent slots vertically. Use the rack's base height for each slot.
         return 0.0F;
@@ -59,8 +59,8 @@ abstract class OvenRenderMixin {
         throw new AssertionError();
     }
 
-    @Redirect(method = "renderItem", at = @At(value = "INVOKE", target = "Lcom/renyigesai/bakeries/client/render/block/OvenRender;renderModel("
-            + "Lnet/minecraft/world/item/ItemStack;Lcom/renyigesai/bakeries/block/oven/OvenBlockEntity;Lcom/mojang/blaze3d/vertex/PoseStack;"
+    @Redirect(method = "renderItem", at = @At(value = "INVOKE", target = "Lcom/renyigesai/bakeries/common/client/render/block/OvenRender;renderModel("
+            + "Lnet/minecraft/world/item/ItemStack;Lcom/renyigesai/bakeries/common/blocks/oven/OvenBlockEntity;Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource;II)V"))
     private void immersiveBakery$drawRaw(OvenRender renderer, ItemStack stack, OvenBlockEntity oven, PoseStack pose, MultiBufferSource buffers,
                                          int overlay, int seed) {
@@ -83,7 +83,7 @@ abstract class OvenRenderMixin {
                 Ripening.bringCloser(pose);
                 // Same transform as OvenRender.renderItem.
                 pose.translate(OvenRender.VEC2S[slot].x, slot > 2 ? 0.34375F : 0.59375F, OvenRender.VEC2S[slot].y);
-                pose.mulPose(Axis.YP.rotationDegrees(stage.product().is(BakeriesItemTag.UPRIGHT_ON_OVEN) ? 90 : 0));
+                pose.mulPose(Axis.YP.rotationDegrees(stage.product().is(CommonTags.UPRIGHT_ON_OVEN) ? 90 : 0));
                 pose.scale(0.35F, 0.35F, 0.35F);
                 renderModel(stage.product(), oven, pose, stage.fade(buffers), overlay, (int) oven.getBlockPos().asLong());
                 pose.popPose();
